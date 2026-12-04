@@ -1,0 +1,6 @@
+{
+  "name": "Silva e Gomes Imobiliária e Contabilidade",
+  "description": "Site institucional e administrativo para Silva e Gomes Imobiliária e Contabilidade. Serviços completos imobiliários e contábeis em Belém e região.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
