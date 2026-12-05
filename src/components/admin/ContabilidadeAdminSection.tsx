@@ -411,7 +411,7 @@ export default function ContabilidadeAdminSection({
                   type="submit"
                   className="px-6 py-3 rounded-2xl bg-[#0d3d34] hover:bg-[#134e48] text-white font-bold text-xs flex items-center gap-2 cursor-pointer"
                 >
-                  <Save className="w-4 h-4 text-amber-400" /> Salvar Serviço na Vercel
+                  <Save className="w-4 h-4 text-amber-400" /> Salvar Serviço
                 </button>
               </div>
             </form>
@@ -421,7 +421,7 @@ export default function ContabilidadeAdminSection({
 
       {/* 2. PJ & PF CHECKLISTS */}
       {subTab === 'pjpf' && (
-        <form onSubmit={e => saveDraft(e, 'Listas de Empresas (PJ) e Pessoa Física (PF) salvas na Vercel!')} className="space-y-6">
+        <form onSubmit={e => saveDraft(e, 'Listas de Empresas (PJ) e Pessoa Física (PF) salvas com sucesso!')} className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* PJ Column */}
             <div className="bg-slate-50 p-5 sm:p-6 rounded-3xl border border-slate-200 space-y-4">
@@ -553,7 +553,7 @@ export default function ContabilidadeAdminSection({
               type="submit"
               className="bg-[#0d3d34] hover:bg-[#134e48] text-white px-6 py-3.5 rounded-2xl font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer"
             >
-              <Save className="w-4 h-4 text-amber-400" /> Salvar Listas PJ & PF na Vercel
+              <Save className="w-4 h-4 text-amber-400" /> Salvar Listas PJ & PF
             </button>
           </div>
         </form>
@@ -561,7 +561,7 @@ export default function ContabilidadeAdminSection({
 
       {/* 3. PLANO CONTROLE MEI */}
       {subTab === 'mei' && (
-        <form onSubmit={e => saveDraft(e, 'Plano Controle MEI e valores salvos com sucesso na Vercel!')} className="space-y-6">
+        <form onSubmit={e => saveDraft(e, 'Plano Controle MEI e valores salvos com sucesso!')} className="space-y-6">
           <div className="bg-slate-50 p-5 sm:p-6 rounded-3xl border border-slate-200 space-y-5">
             <div>
               <h3 className="font-['Playfair_Display'] text-xl font-bold text-slate-900">Plano Controle MEI & Valores</h3>
@@ -702,7 +702,7 @@ export default function ContabilidadeAdminSection({
               type="submit"
               className="bg-[#0d3d34] hover:bg-[#134e48] text-white px-6 py-3.5 rounded-2xl font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer"
             >
-              <Save className="w-4 h-4 text-amber-400" /> Salvar Controle MEI na Vercel
+              <Save className="w-4 h-4 text-amber-400" /> Salvar Controle MEI
             </button>
           </div>
         </form>
@@ -710,7 +710,7 @@ export default function ContabilidadeAdminSection({
 
       {/* 4. ABRA SUA EMPRESA */}
       {subTab === 'empresa' && (
-        <form onSubmit={e => saveDraft(e, 'Seção Abra sua Empresa salva com sucesso na Vercel!')} className="space-y-6">
+        <form onSubmit={e => saveDraft(e, 'Seção Abra sua Empresa salva com sucesso!')} className="space-y-6">
           <div className="bg-slate-50 p-5 sm:p-6 rounded-3xl border border-slate-200 space-y-5">
             <h3 className="font-['Playfair_Display'] text-xl font-bold text-slate-900">Seção "Abra sua Empresa"</h3>
 
@@ -854,7 +854,7 @@ export default function ContabilidadeAdminSection({
               type="submit"
               className="bg-[#0d3d34] hover:bg-[#134e48] text-white px-6 py-3.5 rounded-2xl font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer"
             >
-              <Save className="w-4 h-4 text-amber-400" /> Salvar "Abra sua Empresa" na Vercel
+              <Save className="w-4 h-4 text-amber-400" /> Salvar "Abra sua Empresa"
             </button>
           </div>
         </form>
@@ -862,7 +862,7 @@ export default function ContabilidadeAdminSection({
 
       {/* 5. DESTAQUES, EQUIPE, DIFERENCIAIS & CONTATOS */}
       {subTab === 'equipe' && (
-        <form onSubmit={e => saveDraft(e, 'Destaques, equipe, pilares e contatos contábeis salvos na Vercel!')} className="space-y-6">
+        <form onSubmit={e => saveDraft(e, 'Destaques, equipe, pilares e contatos contábeis salvos com sucesso!')} className="space-y-6">
           {/* Dados & Canais Contábeis */}
           <div className="bg-slate-50 p-5 sm:p-6 rounded-3xl border border-slate-200 space-y-4">
             <h3 className="font-['Playfair_Display'] text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -871,9 +871,10 @@ export default function ContabilidadeAdminSection({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">CNPJ</label>
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">CNPJ (Opcional)</label>
                 <input
                   type="text"
+                  placeholder="Ex: 00.000.000/0001-00"
                   value={draft.cnpj}
                   onChange={e => setDraft({ ...draft, cnpj: e.target.value })}
                   className="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm font-semibold"
@@ -883,15 +884,17 @@ export default function ContabilidadeAdminSection({
                 <label className="block text-xs font-bold text-slate-700 uppercase mb-1">WhatsApp Contábil</label>
                 <input
                   type="text"
+                  placeholder="(91) 98023-5816"
                   value={draft.accountingWhatsapp}
                   onChange={e => setDraft({ ...draft, accountingWhatsapp: e.target.value })}
                   className="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm font-semibold"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Unidade Ananindeua</label>
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Unidade Adicional (Opcional)</label>
                 <input
                   type="text"
+                  placeholder="Ex: Endereço da filial..."
                   value={draft.ananindeuaAddress}
                   onChange={e => setDraft({ ...draft, ananindeuaAddress: e.target.value })}
                   className="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm"
@@ -901,18 +904,20 @@ export default function ContabilidadeAdminSection({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Link Instagram</label>
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Link Instagram (Opcional)</label>
                 <input
                   type="text"
+                  placeholder="https://instagram.com/..."
                   value={draft.instagramUrl}
                   onChange={e => setDraft({ ...draft, instagramUrl: e.target.value })}
                   className="w-full p-3 bg-white border border-slate-200 rounded-xl text-xs"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Link Facebook</label>
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Link Facebook (Opcional)</label>
                 <input
                   type="text"
+                  placeholder="https://facebook.com/..."
                   value={draft.facebookUrl}
                   onChange={e => setDraft({ ...draft, facebookUrl: e.target.value })}
                   className="w-full p-3 bg-white border border-slate-200 rounded-xl text-xs"
@@ -1013,20 +1018,24 @@ export default function ContabilidadeAdminSection({
               </button>
             </div>
 
+            {draft.founders.length === 0 ? (
+              <p className="text-xs text-slate-500 bg-white p-4 rounded-2xl border border-slate-200">
+                Nenhum nome de sócio exibido no momento. Clique em "+ Adicionar Sócio" caso queira incluir membros manualmente.
+              </p>
+            ) : null}
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {draft.founders.map((f, idx) => (
                 <div key={idx} className="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5">
                   <div className="flex justify-between items-center">
                     <span className="text-xs font-bold text-amber-700 uppercase">Sócio #{idx + 1}</span>
-                    {draft.founders.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => setDraft({ ...draft, founders: draft.founders.filter((_, i) => i !== idx) })}
-                        className="text-red-500 text-xs font-bold cursor-pointer"
-                      >
-                        Remover
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => setDraft({ ...draft, founders: draft.founders.filter((_, i) => i !== idx) })}
+                      className="text-red-500 text-xs font-bold cursor-pointer"
+                    >
+                      Remover
+                    </button>
                   </div>
                   <input
                     type="text"
@@ -1190,7 +1199,7 @@ export default function ContabilidadeAdminSection({
                   />
                   <input
                     type="text"
-                    placeholder="Valor métrica (ex: R$ 125/mês)"
+                    placeholder="Valor métrica (ex: R$ 99/mês)"
                     value={slide.metricValue}
                     onChange={e => {
                       const next = [...draft.heroSlides];
@@ -1318,7 +1327,7 @@ export default function ContabilidadeAdminSection({
               type="submit"
               className="bg-[#0d3d34] hover:bg-[#134e48] text-white px-6 py-3.5 rounded-2xl font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer"
             >
-              <Save className="w-4 h-4 text-amber-400" /> Salvar Tudo da Contabilidade na Vercel
+              <Save className="w-4 h-4 text-amber-400" /> Salvar Tudo da Contabilidade
             </button>
           </div>
         </form>

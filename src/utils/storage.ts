@@ -6,11 +6,88 @@ const SERVICES_KEY = 'silva_gomes_services_v3';
 const SETTINGS_KEY = 'silva_gomes_settings_v3';
 const ADMIN_PASS_KEY = 'silva_gomes_admin_pass_v1';
 
+const LEGACY_FOUNDER_NAMES = new Set(['Adriana Silva', 'Luiz Carlos Gomes']);
+const LEGACY_SUPPORT_NAMES = new Set(['Fernando', 'Suany', 'Beatriz', 'Denis Beckman']);
+
+export const normalizeServices = (rawServices?: ServiceItem[] | null): ServiceItem[] => {
+  const list = Array.isArray(rawServices) && rawServices.length > 0 ? rawServices : initialServices;
+  return list.map(service => {
+    if (service.id !== 'serv-8') return service;
+    return {
+      ...service,
+      features: service.features.map(f =>
+        f.includes('R$ 125') ? f.replace(/R\$\s*125/g, 'R$ 99') : f
+      ),
+    };
+  });
+};
+
 export const normalizeSettings = (raw?: Partial<SiteSettings> | null): SiteSettings => {
   const src = raw || {};
+  const defContab = initialSettings.contabilidadeContent!;
+  const rawContab = src.contabilidadeContent;
+
+  const cleanAboutText =
+    src.aboutText && (src.aboutText.includes('Adriana Silva') || src.aboutText.includes('Luiz Carlos Gomes'))
+      ? initialSettings.aboutText
+      : src.aboutText ?? initialSettings.aboutText;
+
+  const cleanCnpj = rawContab?.cnpj === '17.937.283/0001-03' ? '' : (rawContab?.cnpj ?? defContab.cnpj);
+  const cleanAccountingWhatsapp =
+    rawContab?.accountingWhatsapp === '(91) 98161-3863'
+      ? defContab.accountingWhatsapp
+      : (rawContab?.accountingWhatsapp ?? defContab.accountingWhatsapp);
+  const cleanAnanindeua =
+    rawContab?.ananindeuaAddress?.includes('Mont Sinai')
+      ? ''
+      : (rawContab?.ananindeuaAddress ?? defContab.ananindeuaAddress);
+  const cleanInstagram =
+    rawContab?.instagramUrl?.includes('adrcontabilidadebel')
+      ? ''
+      : (rawContab?.instagramUrl ?? defContab.instagramUrl);
+  const cleanFacebook =
+    rawContab?.facebookUrl?.includes('Contabilidadeadr')
+      ? ''
+      : (rawContab?.facebookUrl ?? defContab.facebookUrl);
+
+  const cleanFounders = (rawContab?.founders ?? defContab.founders).filter(
+    f => !LEGACY_FOUNDER_NAMES.has(f.name.trim())
+  );
+  const cleanSupportTeam = (rawContab?.supportTeam ?? defContab.supportTeam).filter(
+    m => !LEGACY_SUPPORT_NAMES.has(m.name.trim())
+  );
+
+  const isLegacyMei =
+    rawContab?.controleMei?.promoPrice === 125 && rawContab?.controleMei?.regularPrice === 250;
+  const cleanControleMei = isLegacyMei
+    ? defContab.controleMei
+    : {
+        ...defContab.controleMei,
+        ...(rawContab?.controleMei || {}),
+        savings: rawContab?.controleMei?.savings ?? defContab.controleMei.savings,
+      };
+
+  const cleanHeroSlides = (rawContab?.heroSlides ?? defContab.heroSlides).map(slide => ({
+    ...slide,
+    subtitle: slide.subtitle.replace(/R\$\s*125\/mês/g, 'R$ 99/mês'),
+    metricValue: slide.metricValue === 'R$ 125/mês' ? 'R$ 99/mês' : slide.metricValue,
+    highlights: slide.highlights.map(h =>
+      h.includes('Adriana Silva') || h.includes('Luiz Carlos Gomes')
+        ? 'Atendimento consultivo direto por especialistas registrados no CRC-PA'
+        : h
+    ),
+  }));
+
+  const cleanPromoSlides = (rawContab?.promoSlides ?? defContab.promoSlides).map(promo => ({
+    ...promo,
+    title: promo.title.replace(/R\$\s*125\/mês/g, 'R$ 99/mês'),
+    whatsappMsg: promo.whatsappMsg.replace(/R\$\s*125/g, 'R$ 99'),
+  }));
+
   return {
     ...initialSettings,
     ...src,
+    aboutText: cleanAboutText,
     phones: Array.isArray(src.phones) && src.phones.length > 0 ? src.phones : initialSettings.phones,
     portal: {
       ...initialSettings.portal!,
@@ -23,33 +100,28 @@ export const normalizeSettings = (raw?: Partial<SiteSettings> | null): SiteSetti
       promoSlides: src.imobiliariaContent?.promoSlides ?? initialSettings.imobiliariaContent!.promoSlides,
     },
     contabilidadeContent: {
-      ...initialSettings.contabilidadeContent!,
-      ...(src.contabilidadeContent || {}),
-      heroSlides: src.contabilidadeContent?.heroSlides ?? initialSettings.contabilidadeContent!.heroSlides,
-      promoSlides: src.contabilidadeContent?.promoSlides ?? initialSettings.contabilidadeContent!.promoSlides,
-      pjServices: src.contabilidadeContent?.pjServices ?? initialSettings.contabilidadeContent!.pjServices,
-      pfServices: src.contabilidadeContent?.pfServices ?? initialSettings.contabilidadeContent!.pfServices,
-      controleMei: {
-        ...initialSettings.contabilidadeContent!.controleMei,
-        ...(src.contabilidadeContent?.controleMei || {}),
-        savings:
-          src.contabilidadeContent?.controleMei?.savings ??
-          initialSettings.contabilidadeContent!.controleMei.savings,
-      },
+      ...defContab,
+      ...(rawContab || {}),
+      cnpj: cleanCnpj,
+      accountingWhatsapp: cleanAccountingWhatsapp,
+      ananindeuaAddress: cleanAnanindeua,
+      instagramUrl: cleanInstagram,
+      facebookUrl: cleanFacebook,
+      heroSlides: cleanHeroSlides,
+      promoSlides: cleanPromoSlides,
+      pjServices: rawContab?.pjServices ?? defContab.pjServices,
+      pfServices: rawContab?.pfServices ?? defContab.pfServices,
+      controleMei: cleanControleMei,
       abrirEmpresa: {
-        ...initialSettings.contabilidadeContent!.abrirEmpresa,
-        ...(src.contabilidadeContent?.abrirEmpresa || {}),
-        factors:
-          src.contabilidadeContent?.abrirEmpresa?.factors ??
-          initialSettings.contabilidadeContent!.abrirEmpresa.factors,
-        comparisons:
-          src.contabilidadeContent?.abrirEmpresa?.comparisons ??
-          initialSettings.contabilidadeContent!.abrirEmpresa.comparisons,
+        ...defContab.abrirEmpresa,
+        ...(rawContab?.abrirEmpresa || {}),
+        factors: rawContab?.abrirEmpresa?.factors ?? defContab.abrirEmpresa.factors,
+        comparisons: rawContab?.abrirEmpresa?.comparisons ?? defContab.abrirEmpresa.comparisons,
       },
-      pillars: src.contabilidadeContent?.pillars ?? initialSettings.contabilidadeContent!.pillars,
-      whyChooseUs: src.contabilidadeContent?.whyChooseUs ?? initialSettings.contabilidadeContent!.whyChooseUs,
-      founders: src.contabilidadeContent?.founders ?? initialSettings.contabilidadeContent!.founders,
-      supportTeam: src.contabilidadeContent?.supportTeam ?? initialSettings.contabilidadeContent!.supportTeam,
+      pillars: rawContab?.pillars ?? defContab.pillars,
+      whyChooseUs: rawContab?.whyChooseUs ?? defContab.whyChooseUs,
+      founders: cleanFounders,
+      supportTeam: cleanSupportTeam,
     },
   };
 };
@@ -82,7 +154,7 @@ export const getStoredServices = (): ServiceItem[] => {
       localStorage.setItem(SERVICES_KEY, JSON.stringify(initialServices));
       return initialServices;
     }
-    return JSON.parse(data);
+    return normalizeServices(JSON.parse(data) as ServiceItem[]);
   } catch {
     return initialServices;
   }
@@ -90,7 +162,7 @@ export const getStoredServices = (): ServiceItem[] => {
 
 export const saveServices = (services: ServiceItem[]) => {
   try {
-    localStorage.setItem(SERVICES_KEY, JSON.stringify(services));
+    localStorage.setItem(SERVICES_KEY, JSON.stringify(normalizeServices(services)));
   } catch (e) {
     console.error('Failed to save services', e);
   }

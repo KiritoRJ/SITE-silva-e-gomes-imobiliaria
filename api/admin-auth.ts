@@ -1,12 +1,16 @@
 import {
   extractBearerToken,
   generateSessionToken,
+  hashPassword,
   isRedisConfigured,
   redisCommand,
   safeCompareSecret,
+  verifyBearerSession,
+  verifyPasswordHash,
 } from './_lib/redis.js';
 
 const SESSION_TTL_SECONDS = 86400; // 24 hours
+const ADMIN_PASSWORD_HASH_KEY = 'sg:admin_password_hash';
 
 const jsonResponse = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -17,14 +21,36 @@ const jsonResponse = (data: unknown, status = 200) =>
     },
   });
 
+async function verifyAdminCredential(password: string): Promise<{ ok: boolean; configured: boolean }> {
+  const storedHash = await redisCommand<string | null>(['GET', ADMIN_PASSWORD_HASH_KEY]);
+  if (storedHash) {
+    return { ok: verifyPasswordHash(password, storedHash), configured: true };
+  }
+
+  const envPassword = (process.env.ADMIN_PASSWORD || '').trim();
+  if (!envPassword) {
+    return { ok: false, configured: false };
+  }
+
+  return { ok: safeCompareSecret(password, envPassword), configured: true };
+}
+
 export default {
   async fetch(request: Request): Promise<Response> {
     if (request.method === 'GET') {
       const redisReady = isRedisConfigured();
+      let hasCustomHash = false;
+      if (redisReady) {
+        try {
+          hasCustomHash = Boolean(await redisCommand<string | null>(['GET', ADMIN_PASSWORD_HASH_KEY]));
+        } catch {
+          hasCustomHash = false;
+        }
+      }
       const envPassword = (process.env.ADMIN_PASSWORD || '').trim();
       return jsonResponse({
         cloudEnabled: redisReady,
-        adminConfigured: Boolean(envPassword),
+        adminConfigured: hasCustomHash || Boolean(envPassword),
       });
     }
 
@@ -34,7 +60,7 @@ export default {
 
     if (!isRedisConfigured()) {
       return jsonResponse(
-        { error: 'Variáveis KV_REST_API_URL e KV_REST_API_TOKEN não configuradas neste ambiente da Vercel.' },
+        { error: 'Armazenamento em nuvem não configurado neste ambiente.' },
         503
       );
     }
@@ -53,24 +79,48 @@ export default {
         const username = typeof body.username === 'string' ? body.username.trim() : '';
         const password = typeof body.password === 'string' ? body.password : '';
 
-        const envPassword = (process.env.ADMIN_PASSWORD || '').trim();
-        if (!envPassword) {
+        const auth = await verifyAdminCredential(password);
+        if (!auth.configured) {
           return jsonResponse(
-            {
-              error:
-                'A variável ADMIN_PASSWORD não está definida para este ambiente na Vercel. Verifique Settings → Environment Variables.',
-            },
+            { error: 'Nenhuma senha administrativa foi configurada no servidor.' },
             500
           );
         }
 
-        if (username !== 'admin' || !password || !safeCompareSecret(password, envPassword)) {
+        if (username !== 'admin' || !password || !auth.ok) {
           return jsonResponse({ error: 'Usuário ou senha inválidos.' }, 401);
         }
 
         const token = generateSessionToken();
         await redisCommand(['SET', `sg:session:${token}`, '1', 'EX', SESSION_TTL_SECONDS]);
         return jsonResponse({ ok: true, token });
+      }
+
+      if (action === 'change_password') {
+        const authorized = await verifyBearerSession(request);
+        if (!authorized) {
+          return jsonResponse({ error: 'Sessão inválida ou expirada. Faça login novamente.' }, 401);
+        }
+
+        const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+        const newPassword = typeof body.newPassword === 'string' ? body.newPassword.trim() : '';
+
+        if (!currentPassword) {
+          return jsonResponse({ error: 'Informe a senha atual.' }, 400);
+        }
+
+        if (newPassword.length < 4) {
+          return jsonResponse({ error: 'A nova senha deve ter pelo menos 4 caracteres.' }, 400);
+        }
+
+        const auth = await verifyAdminCredential(currentPassword);
+        if (!auth.ok) {
+          return jsonResponse({ error: 'A senha atual está incorreta.' }, 401);
+        }
+
+        const newHash = hashPassword(newPassword);
+        await redisCommand(['SET', ADMIN_PASSWORD_HASH_KEY, newHash]);
+        return jsonResponse({ ok: true });
       }
 
       if (action === 'logout') {
@@ -84,7 +134,7 @@ export default {
       return jsonResponse({ error: 'Ação não suportada.' }, 400);
     } catch (err) {
       console.error('Admin auth error:', err);
-      return jsonResponse({ error: 'Erro ao conectar com o banco Redis na Vercel.' }, 500);
+      return jsonResponse({ error: 'Erro interno ao processar autenticação.' }, 500);
     }
   },
 };

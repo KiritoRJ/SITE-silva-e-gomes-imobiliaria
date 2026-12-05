@@ -53,7 +53,7 @@ export async function saveCloudSiteData(
       if (res.status === 413) {
         return { ok: false, error: 'As fotos estão muito pesadas para um único envio (limite de 4 MB). Envie menos fotos por vez.' };
       }
-      return { ok: false, error: `Erro no servidor (${res.status}). Verifique os logs na Vercel.` };
+      return { ok: false, error: `Erro no servidor (${res.status}) ao salvar alterações.` };
     }
 
     const data = (await res.json()) as { ok?: boolean; error?: string };
@@ -114,6 +114,37 @@ export async function cloudAdminLogin(
     return { ok: true, token: data.token };
   } catch {
     return { ok: false, error: 'Erro de conexão com o servidor.' };
+  }
+}
+
+export async function cloudChangePassword(
+  token: string,
+  currentPassword: string,
+  newPassword: string
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const res = await fetch('/api/admin-auth', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        action: 'change_password',
+        currentPassword,
+        newPassword,
+      }),
+    });
+    if (!isJsonResponse(res)) {
+      return { ok: false, error: `Erro no servidor (${res.status}) ao alterar a senha.` };
+    }
+    const data = (await res.json()) as { ok?: boolean; error?: string };
+    if (!res.ok || !data.ok) {
+      return { ok: false, error: data.error || 'Não foi possível alterar a senha.' };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'Erro de conexão ao alterar a senha.' };
   }
 }
 

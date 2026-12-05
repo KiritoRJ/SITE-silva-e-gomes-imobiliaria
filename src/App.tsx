@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Property, ServiceItem, SiteArea, SiteSettings } from './types';
-import { getStoredProperties, saveProperties, getStoredServices, saveServices, getStoredSettings, saveSettings, normalizeSettings } from './utils/storage';
+import { getStoredProperties, saveProperties, getStoredServices, saveServices, getStoredSettings, saveSettings, normalizeSettings, normalizeServices } from './utils/storage';
 import { cloudAdminLogout, fetchCloudSiteData, saveCloudSiteData } from './utils/cloudSync';
 import AreaSelector from './components/AreaSelector';
 import Navbar from './components/Navbar';
@@ -48,8 +48,9 @@ export default function App() {
         saveProperties(cloud.properties);
       }
       if (Array.isArray(cloud.services)) {
-        setServices(cloud.services);
-        saveServices(cloud.services);
+        const cleanServs = normalizeServices(cloud.services);
+        setServices(cleanServs);
+        saveServices(cleanServs);
       }
       if (cloud.settings) {
         const merged = normalizeSettings(cloud.settings);
@@ -97,7 +98,7 @@ export default function App() {
     if (result.ok) {
       setCloudSyncNotice({
         type: 'success',
-        text: 'Alterações salvas na Vercel! Todos os visitantes já veem os dados atualizados.',
+        text: 'Alterações salvas com sucesso! Todos os visitantes já veem os dados atualizados.',
       });
       return true;
     } else {

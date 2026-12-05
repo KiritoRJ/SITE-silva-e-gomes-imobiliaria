@@ -272,7 +272,7 @@ export default function ImobiliariaAdminSection({
                 <div>
                   <h3 className="font-['Playfair_Display'] text-xl font-bold text-slate-900">Catálogo de Imóveis</h3>
                   <p className="text-xs text-slate-500">
-                    Adicione imóveis, otimize fotos e altere valores em R$ com salvamento automático na Vercel.
+                    Adicione imóveis, otimize fotos e altere valores em R$ com salvamento automático.
                   </p>
                 </div>
                 <button
@@ -660,7 +660,7 @@ export default function ImobiliariaAdminSection({
                   type="submit"
                   className="px-6 py-3 rounded-2xl bg-[#0d3d34] hover:bg-[#134e48] text-white font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer"
                 >
-                  <Save className="w-4 h-4 text-amber-400" /> Salvar Imóvel na Vercel
+                  <Save className="w-4 h-4 text-amber-400" /> Salvar Imóvel
                 </button>
               </div>
             </form>
@@ -862,7 +862,7 @@ export default function ImobiliariaAdminSection({
                   type="submit"
                   className="px-6 py-3 rounded-2xl bg-[#0d3d34] hover:bg-[#134e48] text-white font-bold text-xs flex items-center gap-2 cursor-pointer"
                 >
-                  <Save className="w-4 h-4 text-amber-400" /> Salvar Serviço na Vercel
+                  <Save className="w-4 h-4 text-amber-400" /> Salvar Serviço
                 </button>
               </div>
             </form>
@@ -875,7 +875,7 @@ export default function ImobiliariaAdminSection({
         <form
           onSubmit={e => {
             e.preventDefault();
-            onSaveContent(draft, 'Conteúdos da Imobiliária salvos com sucesso na Vercel!');
+            onSaveContent(draft, 'Conteúdos da Imobiliária salvos com sucesso!');
           }}
           className="space-y-8"
         >
@@ -1256,7 +1256,7 @@ export default function ImobiliariaAdminSection({
               type="submit"
               className="bg-[#0d3d34] hover:bg-[#134e48] text-white px-6 py-3.5 rounded-2xl font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer"
             >
-              <Save className="w-4 h-4 text-amber-400" /> Salvar Alterações da Imobiliária na Vercel
+              <Save className="w-4 h-4 text-amber-400" /> Salvar Alterações da Imobiliária
             </button>
           </div>
         </form>

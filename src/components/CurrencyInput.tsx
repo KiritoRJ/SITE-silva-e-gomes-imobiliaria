@@ -21,7 +21,7 @@ interface CurrencyInputProps {
 
 /**
  * Input monetário brasileiro (ATM-style):
- * Ao digitar números, formata automaticamente como R$ 0,00 -> R$ 125,00 -> R$ 1.250.000,00.
+ * Ao digitar números, formata automaticamente como R$ 0,00 -> R$ 99,00 -> R$ 1.250.000,00.
  */
 export default function CurrencyInput({
   value,

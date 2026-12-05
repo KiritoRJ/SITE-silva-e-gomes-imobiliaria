@@ -58,9 +58,11 @@ export default function Footer({
                 : 'inteligência fiscal, abertura de CNPJ, Controle MEI e Pessoa Física'}{' '}
               em Belém, Ananindeua e todo o Pará.
             </p>
-            {!isImobiliaria && (
+            {!isImobiliaria && (contab.cnpj || crcLine) && (
               <p className="text-[11px] font-semibold text-amber-300/90">
-                CNPJ: {contab.cnpj} {crcLine ? `• ${crcLine}` : ''}
+                {contab.cnpj ? `CNPJ: ${contab.cnpj}` : ''}
+                {contab.cnpj && crcLine ? ' • ' : ''}
+                {crcLine}
               </p>
             )}
           </div>
@@ -145,7 +147,7 @@ export default function Footer({
                   <span>{phone} (WhatsApp)</span>
                 </div>
               ))}
-              {!isImobiliaria && contab.accountingWhatsapp && (
+              {!isImobiliaria && contab.accountingWhatsapp && !settings.phones.includes(contab.accountingWhatsapp) && (
                 <div className="flex items-center gap-2">
                   <Phone className="w-4 h-4 text-amber-400 shrink-0" />
                   <span>{contab.accountingWhatsapp} (WhatsApp Contábil)</span>
@@ -193,7 +195,7 @@ export default function Footer({
           <div className="space-y-4">
             <h4 className="text-xs font-bold text-amber-300 uppercase tracking-widest">Gestão Interna</h4>
             <p className="text-xs text-emerald-100/70">
-              Painel seguro para gerenciar imóveis, serviços, planos, equipe e textos do site na Vercel.
+              Painel seguro para gerenciar imóveis, serviços, planos, equipe e textos do site.
             </p>
             <button
               type="button"

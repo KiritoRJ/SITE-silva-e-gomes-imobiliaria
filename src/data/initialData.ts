@@ -7,7 +7,7 @@ export const initialSettings: SiteSettings = {
   email: 'contato@silvaegomesnegocios.com.br',
   address: 'Av. Almirante Wandenkolk, 1200 - Umarizal, Belém - PA',
   aboutText:
-    'Desde 2012, unimos tradição paraense, precisão técnica e atendimento humanizado em Belém e Ananindeua. Sob a liderança dos contadores Adriana Silva (CRC PA-021739/O) e Luiz Carlos Gomes (CRC PA-022965/O), a Silva e Gomes oferece Soluções Imobiliárias com blindagem jurídica e Assessoria Contábil completa para empresas e pessoas físicas.',
+    'Desde 2012, unimos experiência no mercado paraense, precisão técnica e atendimento humanizado em Belém e região. A Silva e Gomes oferece Soluções Imobiliárias com blindagem jurídica e Assessoria Contábil completa para empresas e pessoas físicas.',
   heroTitle: 'Seu Patrimônio e sua Empresa em Boas Mãos',
   heroSubtitle:
     'Encontre o imóvel ideal com segurança e potencialize seu negócio com nossa contabilidade consultiva.',
@@ -106,11 +106,11 @@ export const initialSettings: SiteSettings = {
       'Conte à nossa equipe exatamente o perfil de imóvel que você procura em Belém ou envie os dados do seu imóvel para avaliação.',
   },
   contabilidadeContent: {
-    cnpj: '17.937.283/0001-03',
-    accountingWhatsapp: '(91) 98161-3863',
-    ananindeuaAddress: 'Residencial Mont Sinai, Ananindeua - PA',
-    instagramUrl: 'https://www.instagram.com/adrcontabilidadebel/',
-    facebookUrl: 'https://www.facebook.com/Contabilidadeadr?mibextid=ZbWKwL',
+    cnpj: '',
+    accountingWhatsapp: '(91) 98023-5816',
+    ananindeuaAddress: '',
+    instagramUrl: '',
+    facebookUrl: '',
     heroSlides: [
       {
         id: 'acc-1',
@@ -121,7 +121,7 @@ export const initialSettings: SiteSettings = {
         highlights: [
           'Abertura ágil de CNPJ com enquadramento no melhor regime fiscal',
           'Emissão de notas fiscais, guias tributárias e escrituração fiscal',
-          'Contadores responsáveis: Adriana Silva e Luiz Carlos Gomes',
+          'Atendimento consultivo direto por especialistas registrados no CRC-PA',
         ],
         metricLabel: 'Experiência',
         metricValue: 'Desde 2012',
@@ -133,14 +133,14 @@ export const initialSettings: SiteSettings = {
         tag: 'Plano Exclusivo • Controle MEI',
         title: 'Controle MEI: Muito Além do seu CNPJ com 50% OFF nos 3 Primeiros Meses',
         subtitle:
-          '60% dos MEIs encerram em até 5 anos por falta de gestão. Cuide das guias DAS, Notas Fiscais, Declaração Anual e IRPF do titular por R$ 125/mês no lançamento.',
+          '60% dos MEIs encerram em até 5 anos por falta de gestão. Cuide das guias DAS, Notas Fiscais, Declaração Anual e IRPF do titular por R$ 99/mês no lançamento.',
         highlights: [
           'Emissão de DAS mensal com lembretes e emissão de Notas Fiscais',
           'Abertura, alterações, parcelamentos e consulta de débitos no CNPJ',
           'Declaração Anual do MEI (DASN-SIMEI) + IRPF do titular inclusos',
         ],
         metricLabel: 'Lançamento',
-        metricValue: 'R$ 125/mês',
+        metricValue: 'R$ 99/mês',
         whatsappMsg: 'Olá! Quero saber mais sobre o Plano Controle MEI (50% OFF nos 3 primeiros meses).',
       },
       {
@@ -175,11 +175,11 @@ export const initialSettings: SiteSettings = {
       {
         id: 'cont-promo-2',
         badge: 'Plano Controle MEI • 50% OFF',
-        title: 'MEI em Dia por R$ 125/mês nos 3 Primeiros Meses com IRPF Incluso',
+        title: 'MEI em Dia por R$ 99/mês nos 3 Primeiros Meses com IRPF Incluso',
         description:
           'Emissão mensal de guias DAS, notas fiscais, consulta de débitos, parcelamentos e declaração anual (DASN-SIMEI) com suporte dedicado.',
         ctaLabel: 'Contratar Controle MEI',
-        whatsappMsg: 'Olá! Quero contratar o Plano Controle MEI por R$ 125 nos primeiros 3 meses.',
+        whatsappMsg: 'Olá! Quero contratar o Plano Controle MEI por R$ 99 nos primeiros 3 meses.',
         subnote: 'Economia real com gestão financeira para MEI',
       },
       {
@@ -223,17 +223,17 @@ export const initialSettings: SiteSettings = {
       description:
         'Segundo dados do Sebrae, cerca de 60% dos MEIs encerram as atividades em até 5 anos por falta de gestão financeira e cumprimento das obrigações fiscais. Com o Controle MEI, você conta com acompanhamento contábil completo por um valor acessível.',
       promoLabel: 'Oferta Especial • 50% OFF nos 3 Primeiros Meses',
-      promoPrice: 125,
-      regularPrice: 250,
+      promoPrice: 99,
+      regularPrice: 199,
       savings: [
-        { item: 'Abertura de MEI + Regularização', refValue: 200 },
-        { item: 'Alteração cadastral no MEI', refValue: 150 },
-        { item: 'Emissão mensal de todas as guias DAS', refValue: 600 },
-        { item: 'Emissão de Notas Fiscais', refValue: 1200 },
-        { item: 'Consulta de Débitos CNPJ', refValue: 100 },
-        { item: 'Orientações estratégicas sobre o MEI', refValue: 150 },
-        { item: 'Parcelamentos de débitos', refValue: 180 },
-        { item: 'Declarações Anuais (DASN-SIMEI e IRPF)', refValue: 300 },
+        { item: 'Abertura de MEI + Regularização', refValue: 180 },
+        { item: 'Alteração cadastral no MEI', refValue: 140 },
+        { item: 'Emissão mensal de todas as guias DAS', refValue: 540 },
+        { item: 'Emissão de Notas Fiscais', refValue: 960 },
+        { item: 'Consulta de Débitos CNPJ', refValue: 90 },
+        { item: 'Orientações estratégicas sobre o MEI', refValue: 130 },
+        { item: 'Parcelamentos de débitos', refValue: 160 },
+        { item: 'Declarações Anuais (DASN-SIMEI e IRPF)', refValue: 260 },
       ],
     },
     abrirEmpresa: {
@@ -315,28 +315,8 @@ export const initialSettings: SiteSettings = {
       { title: '100% Paraense', desc: 'Atendimento em Belém, Ananindeua e todo o Pará com domínio tributário local.' },
       { title: 'Tudo em um Só Lugar', desc: 'Serviços completos para Pessoa Física e Pessoa Jurídica.' },
     ],
-    founders: [
-      {
-        name: 'Adriana Silva',
-        roleTitle: 'Contadora Fundadora',
-        crc: 'CRC PA-021739/O',
-        bio: 'Contadora fundadora do escritório e responsável pelos departamentos Pessoal (DP), Fiscal e Societário.',
-        credentials: 'Graduada em Ciências Contábeis • Pós-graduada em Gestão de Tributos',
-      },
-      {
-        name: 'Luiz Carlos Gomes',
-        roleTitle: 'Contador & Administrador',
-        crc: 'CRC PA-022965/O',
-        bio: 'Contador e Administrador, responsável pela administração geral e planejamento estratégico do escritório.',
-        credentials: 'Graduado em Ciências Contábeis e Administração • Pós-graduado em Gestão de Tributos',
-      },
-    ],
-    supportTeam: [
-      { name: 'Fernando', role: 'Assistente Contábil' },
-      { name: 'Suany', role: 'Assistente Contábil' },
-      { name: 'Beatriz', role: 'Estagiária em Ciências Contábeis' },
-      { name: 'Denis Beckman', role: 'Redes Sociais & Front-end' },
-    ],
+    founders: [],
+    supportTeam: [],
   },
 };
 
@@ -531,6 +511,6 @@ export const initialServices: ServiceItem[] = [
     description:
       'Muito além do seu CNPJ: emissão mensal de DAS com lembretes, notas fiscais, DASN anual, consulta de débitos e IRPF do titular.',
     iconName: 'Calculator',
-    features: ['50% OFF nos 3 primeiros meses (R$ 125)', 'DAS mensal, NF e Declaração Anual', 'Consultoria financeira e IRPF incluso'],
+    features: ['50% OFF nos 3 primeiros meses (R$ 99)', 'DAS mensal, NF e Declaração Anual', 'Consultoria financeira e IRPF incluso'],
   },
 ];

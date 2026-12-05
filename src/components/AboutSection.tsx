@@ -27,7 +27,7 @@ export default function AboutSection({ settings, area }: AboutSectionProps) {
 
   const crcBadgeText = contab.founders.length
     ? contab.founders.map(f => f.crc).filter(Boolean).join(' • ')
-    : 'CRC PA-021739/O • CRC PA-022965/O';
+    : 'Assessoria Contábil Especializada';
 
   return (
     <section id="sobre" className="py-20 sm:py-24 bg-[#f8faf8] relative overflow-hidden border-t border-b border-emerald-950/5">
@@ -142,18 +142,26 @@ export default function AboutSection({ settings, area }: AboutSectionProps) {
                     <p className="text-sm font-bold text-white mt-1">Belém, Ananindeua & PA</p>
                     <p className="text-xs text-emerald-100/80 mt-1">Domínio total das taxas e tributos regionais.</p>
                   </div>
-                  <div className="bg-white/10 border border-white/15 rounded-2xl p-4">
-                    <span className="text-[11px] font-bold uppercase text-amber-300 block">CNPJ Regular</span>
-                    <p className="text-sm font-bold text-white mt-1">{contab.cnpj}</p>
-                    <p className="text-xs text-emerald-100/80 mt-1">Atendimento estruturado e digital em todo o estado.</p>
-                  </div>
+                  {contab.cnpj ? (
+                    <div className="bg-white/10 border border-white/15 rounded-2xl p-4">
+                      <span className="text-[11px] font-bold uppercase text-amber-300 block">CNPJ Regular</span>
+                      <p className="text-sm font-bold text-white mt-1">{contab.cnpj}</p>
+                      <p className="text-xs text-emerald-100/80 mt-1">Atendimento estruturado e digital em todo o estado.</p>
+                    </div>
+                  ) : (
+                    <div className="bg-white/10 border border-white/15 rounded-2xl p-4">
+                      <span className="text-[11px] font-bold uppercase text-amber-300 block">Segurança Fiscal</span>
+                      <p className="text-sm font-bold text-white mt-1">Conformidade Total</p>
+                      <p className="text-xs text-emerald-100/80 mt-1">Atendimento estruturado e digital em todo o estado.</p>
+                    </div>
+                  )}
                 </div>
 
                 <div className="bg-black/20 border border-white/10 rounded-2xl p-4 flex items-center gap-3">
                   <MapPin className="w-5 h-5 text-amber-400 shrink-0" />
                   <p className="text-xs text-emerald-50/95 leading-relaxed">
                     Base de atendimento em Belém ({settings.address})
-                    {contab.ananindeuaAddress ? ` e ${contab.ananindeuaAddress}` : ''}.
+                    {contab.ananindeuaAddress ? ` e ${contab.ananindeuaAddress}` : ' com suporte digital completo'}.
                   </p>
                 </div>
               </div>
@@ -192,70 +200,74 @@ export default function AboutSection({ settings, area }: AboutSectionProps) {
               </div>
             </div>
 
-            <div className="space-y-6">
-              <div className="text-center max-w-2xl mx-auto space-y-2">
-                <span className="text-xs font-bold uppercase tracking-widest text-amber-700 block">
-                  Liderança & Corpo Técnico
-                </span>
-                <h3 className="font-['Playfair_Display'] text-2xl sm:text-3xl font-bold text-[#0d3d34]">
-                  Conheça Nossa Equipe
-                </h3>
-                <p className="text-sm text-slate-600">
-                  Profissionais qualificados e registrados no Conselho Regional de Contabilidade do Pará.
-                </p>
-              </div>
+            {(contab.founders.length > 0 || contab.supportTeam.length > 0) && (
+              <div className="space-y-6">
+                <div className="text-center max-w-2xl mx-auto space-y-2">
+                  <span className="text-xs font-bold uppercase tracking-widest text-amber-700 block">
+                    Liderança & Corpo Técnico
+                  </span>
+                  <h3 className="font-['Playfair_Display'] text-2xl sm:text-3xl font-bold text-[#0d3d34]">
+                    Conheça Nossa Equipe
+                  </h3>
+                  <p className="text-sm text-slate-600">
+                    Profissionais qualificados para atender empresas e pessoas físicas com agilidade e precisão.
+                  </p>
+                </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {contab.founders.map((founder, idx) => (
-                  <div
-                    key={idx}
-                    className="bg-white rounded-3xl p-7 border border-emerald-950/12 shadow-sm flex flex-col justify-between space-y-4"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <h4 className="font-['Playfair_Display'] text-2xl font-bold text-[#0d3d34]">{founder.name}</h4>
-                          <p className="text-xs font-extrabold uppercase tracking-wider text-amber-700 mt-0.5">
-                            {founder.roleTitle} {founder.crc ? `• ${founder.crc}` : ''}
-                          </p>
+                {contab.founders.length > 0 && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {contab.founders.map((founder, idx) => (
+                      <div
+                        key={idx}
+                        className="bg-white rounded-3xl p-7 border border-emerald-950/12 shadow-sm flex flex-col justify-between space-y-4"
+                      >
+                        <div className="space-y-3">
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <h4 className="font-['Playfair_Display'] text-2xl font-bold text-[#0d3d34]">{founder.name}</h4>
+                              <p className="text-xs font-extrabold uppercase tracking-wider text-amber-700 mt-0.5">
+                                {founder.roleTitle} {founder.crc ? `• ${founder.crc}` : ''}
+                              </p>
+                            </div>
+                            <div
+                              className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${
+                                idx % 2 === 0
+                                  ? 'bg-emerald-50 border-emerald-100 text-[#0d3d34]'
+                                  : 'bg-amber-50 border-amber-200 text-amber-700'
+                              }`}
+                            >
+                              {idx % 2 === 0 ? <Calculator className="w-5 h-5" /> : <FileSpreadsheet className="w-5 h-5" />}
+                            </div>
+                          </div>
+                          <p className="text-sm text-slate-600 leading-relaxed">{founder.bio}</p>
                         </div>
-                        <div
-                          className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${
-                            idx % 2 === 0
-                              ? 'bg-emerald-50 border-emerald-100 text-[#0d3d34]'
-                              : 'bg-amber-50 border-amber-200 text-amber-700'
-                          }`}
-                        >
-                          {idx % 2 === 0 ? <Calculator className="w-5 h-5" /> : <FileSpreadsheet className="w-5 h-5" />}
+                        <div className="pt-3 border-t border-slate-100 flex items-center gap-2 text-xs font-semibold text-slate-700">
+                          <GraduationCap className="w-4 h-4 text-amber-600 shrink-0" />
+                          <span>{founder.credentials}</span>
                         </div>
-                      </div>
-                      <p className="text-sm text-slate-600 leading-relaxed">{founder.bio}</p>
-                    </div>
-                    <div className="pt-3 border-t border-slate-100 flex items-center gap-2 text-xs font-semibold text-slate-700">
-                      <GraduationCap className="w-4 h-4 text-amber-600 shrink-0" />
-                      <span>{founder.credentials}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {contab.supportTeam.length > 0 && (
-                <div className="bg-white rounded-2xl p-5 sm:p-6 border border-emerald-950/10">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0d3d34] mb-4">
-                    <Users className="w-4 h-4 text-amber-600" />
-                    <span>Equipe de Atendimento & Suporte Contábil</span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    {contab.supportTeam.map((member, idx) => (
-                      <div key={idx} className="bg-[#fafaf9] border border-emerald-950/10 rounded-xl p-3.5">
-                        <p className="text-sm font-bold text-[#0d3d34]">{member.name}</p>
-                        <p className="text-xs text-slate-600 mt-0.5">{member.role}</p>
                       </div>
                     ))}
                   </div>
-                </div>
-              )}
-            </div>
+                )}
+
+                {contab.supportTeam.length > 0 && (
+                  <div className="bg-white rounded-2xl p-5 sm:p-6 border border-emerald-950/10">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0d3d34] mb-4">
+                      <Users className="w-4 h-4 text-amber-600" />
+                      <span>Equipe de Atendimento & Suporte Contábil</span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                      {contab.supportTeam.map((member, idx) => (
+                        <div key={idx} className="bg-[#fafaf9] border border-emerald-950/10 rounded-xl p-3.5">
+                          <p className="text-sm font-bold text-[#0d3d34]">{member.name}</p>
+                          <p className="text-xs text-slate-600 mt-0.5">{member.role}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>

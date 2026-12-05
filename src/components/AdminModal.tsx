@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { X, ShieldCheck, Lock, User, AlertCircle, Loader2, Cloud } from 'lucide-react';
+import { X, ShieldCheck, Lock, User, AlertCircle, Loader2 } from 'lucide-react';
 import { hasLocalAdminPassword, verifyAdminPassword } from '../utils/storage';
 import { cloudAdminLogin, fetchAdminAuthStatus } from '../utils/cloudSync';
 
@@ -32,9 +32,7 @@ export default function AdminModal({ isOpen, onClose, onLoginSuccess }: AdminMod
       if (status.serverError) {
         setErrorMessage(status.serverError);
       } else if (status.cloudEnabled && !status.adminConfigured) {
-        setErrorMessage(
-          'A variável ADMIN_PASSWORD não está configurada para este ambiente na Vercel. Verifique Settings → Environment Variables.'
-        );
+        setErrorMessage('Acesso administrativo ainda não configurado no servidor.');
       }
       setCheckingStatus(false);
     });
@@ -56,17 +54,13 @@ export default function AdminModal({ isOpen, onClose, onLoginSuccess }: AdminMod
         onLoginSuccess();
         onClose();
       } else {
-        setErrorMessage(
-          'A senha administrativa é validada diretamente pelo servidor da Vercel (variável ADMIN_PASSWORD). Publique na Vercel para entrar.'
-        );
+        setErrorMessage('Usuário ou senha inválidos.');
       }
       return;
     }
 
     if (!adminConfigured) {
-      setErrorMessage(
-        'A variável ADMIN_PASSWORD não está configurada para este ambiente na Vercel.'
-      );
+      setErrorMessage('Acesso administrativo ainda não configurado no servidor.');
       return;
     }
 
@@ -101,15 +95,8 @@ export default function AdminModal({ isOpen, onClose, onLoginSuccess }: AdminMod
             Acesso Administrativo
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Painel de gestão da Silva e Gomes para imóveis, fotos e serviços.
+            Painel de gestão da Silva e Gomes para imóveis, serviços e conteúdos do site.
           </p>
-
-          {cloudEnabled && (
-            <div className="mt-3 bg-emerald-50 border border-emerald-200 py-1.5 px-3 rounded-xl text-[11px] text-[#0d3d34] font-semibold inline-flex items-center gap-1.5">
-              <Cloud className="w-3.5 h-3.5 text-emerald-700" />
-              Modo Nuvem Ativo (Vercel / Upstash Redis)
-            </div>
-          )}
         </div>
 
         {errorMessage && (
@@ -122,7 +109,7 @@ export default function AdminModal({ isOpen, onClose, onLoginSuccess }: AdminMod
         {checkingStatus ? (
           <div className="py-10 flex flex-col items-center justify-center gap-2 text-xs text-slate-500">
             <Loader2 className="w-6 h-6 animate-spin text-[#0d3d34]" />
-            <span>Verificando conexão com o servidor...</span>
+            <span>Verificando conexão...</span>
           </div>
         ) : (
           <form onSubmit={handleLogin} className="space-y-4">
@@ -147,7 +134,7 @@ export default function AdminModal({ isOpen, onClose, onLoginSuccess }: AdminMod
                 <input
                   type="password"
                   required
-                  placeholder="Digite a senha da Vercel..."
+                  placeholder="Digite sua senha de acesso..."
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0d3d34]/50"

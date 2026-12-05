@@ -9,6 +9,7 @@ import {
   Copy,
   Download,
   Globe,
+  Loader2,
   Lock,
   Save,
   Sparkles,
@@ -24,7 +25,14 @@ import {
   SiteSettings,
 } from '../types';
 import { initialSettings } from '../data/initialData';
-import { changeAdminPassword, exportAllDataJson, importAllDataJson } from '../utils/storage';
+import {
+  changeAdminPassword,
+  exportAllDataJson,
+  hasLocalAdminPassword,
+  importAllDataJson,
+  verifyAdminPassword,
+} from '../utils/storage';
+import { cloudChangePassword } from '../utils/cloudSync';
 import { compressImageFile } from '../utils/imageCompressor';
 import ImobiliariaAdminSection from './admin/ImobiliariaAdminSection';
 import ContabilidadeAdminSection from './admin/ContabilidadeAdminSection';
@@ -57,6 +65,7 @@ export default function AdminDashboard({
   services,
   settings,
   cloudEnabled = false,
+  adminToken = null,
   cloudSyncNotice = null,
   onUpdateProperties,
   onUpdateServices,
@@ -69,9 +78,11 @@ export default function AdminDashboard({
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
 
   // Security & Backup state
+  const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [passMessage, setPassMessage] = useState('');
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [passNotice, setPassNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [jsonText, setJsonText] = useState('');
   const [backupMessage, setBackupMessage] = useState('');
   const [copiedCodeSuccess, setCopiedCodeSuccess] = useState(false);
@@ -96,7 +107,7 @@ export default function AdminDashboard({
   const handleSavePortalAndGeneral = (e: React.FormEvent) => {
     e.preventDefault();
     onUpdateSettings(currentSettings);
-    showToast('Dados do Portal e da Empresa salvos na Vercel!');
+    showToast('Dados do Portal e da Empresa salvos com sucesso!');
   };
 
   const handleSaveImobiliaria = (nextImob: ImobiliariaContent, msg?: string) => {
@@ -126,22 +137,50 @@ export default function AdminDashboard({
     }
   };
 
-  const handleChangePassword = (e: React.FormEvent) => {
+  const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (cloudEnabled) {
-      setPassMessage('A senha é gerenciada pela variável ADMIN_PASSWORD na Vercel.');
-      return;
-    }
-    if (newPassword.length < 4) {
-      setPassMessage('A senha deve ter pelo menos 4 caracteres.');
+    setPassNotice(null);
+
+    if (newPassword.trim().length < 4) {
+      setPassNotice({ type: 'error', text: 'A nova senha deve ter pelo menos 4 caracteres.' });
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPassMessage('As senhas não coincidem.');
+      setPassNotice({ type: 'error', text: 'A confirmação da nova senha não coincide.' });
       return;
     }
-    changeAdminPassword(newPassword);
-    setPassMessage('Senha local alterada com sucesso!');
+
+    if (cloudEnabled) {
+      if (!adminToken) {
+        setPassNotice({ type: 'error', text: 'Sessão expirada. Entre novamente para alterar a senha.' });
+        return;
+      }
+      setChangingPassword(true);
+      const result = await cloudChangePassword(adminToken, currentPassword, newPassword.trim());
+      setChangingPassword(false);
+
+      if (result.ok) {
+        setPassNotice({
+          type: 'success',
+          text: 'Senha de acesso alterada com sucesso! Use a nova senha no próximo login.',
+        });
+        setCurrentPassword('');
+        setNewPassword('');
+        setConfirmPassword('');
+      } else {
+        setPassNotice({ type: 'error', text: result.error || 'Não foi possível alterar a senha.' });
+      }
+      return;
+    }
+
+    if (hasLocalAdminPassword() && !verifyAdminPassword(currentPassword)) {
+      setPassNotice({ type: 'error', text: 'A senha atual está incorreta.' });
+      return;
+    }
+
+    changeAdminPassword(newPassword.trim());
+    setPassNotice({ type: 'success', text: 'Senha de acesso alterada com sucesso!' });
+    setCurrentPassword('');
     setNewPassword('');
     setConfirmPassword('');
   };
@@ -157,8 +196,8 @@ export default function AdminDashboard({
         const synced = await onImportAllData(parsed);
         setBackupMessage(
           synced
-            ? 'Dados importados e salvos na Vercel com sucesso!'
-            : 'Dados aplicados localmente, mas houve falha ao enviar para a Vercel.'
+            ? 'Dados importados e salvos com sucesso!'
+            : 'Dados aplicados localmente, mas houve falha ao enviar para o servidor.'
         );
         return;
       }
@@ -188,14 +227,12 @@ export default function AdminDashboard({
                 <span className="truncate">Painel Administrativo</span>
                 {cloudEnabled && (
                   <span className="inline-flex items-center gap-1 bg-emerald-400/20 text-emerald-200 border border-emerald-300/30 px-2 py-0.5 rounded-full text-[10px] font-sans font-bold uppercase tracking-wider shrink-0">
-                    <Cloud className="w-3 h-3" /> Vercel Ativa
+                    <Cloud className="w-3 h-3" /> Online
                   </span>
                 )}
               </h2>
               <p className="text-[11px] text-amber-200/90 font-medium truncate">
-                {cloudEnabled
-                  ? 'Edite qualquer texto, serviço, preço em R$ ou foto — sincroniza direto com a Vercel'
-                  : 'Modo Local — gerencie todo o site em tempo real'}
+                Edite textos, serviços, imóveis, valores em R$ e fotos com atualização em tempo real
               </p>
             </div>
           </div>
@@ -526,7 +563,7 @@ export default function AdminDashboard({
                   type="submit"
                   className="bg-[#0d3d34] hover:bg-[#134e48] text-white px-6 py-3.5 rounded-2xl font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer"
                 >
-                  <Save className="w-4 h-4 text-amber-400" /> Salvar Portal & Empresa na Vercel
+                  <Save className="w-4 h-4 text-amber-400" /> Salvar Portal & Empresa
                 </button>
               </div>
             </form>
@@ -561,56 +598,81 @@ export default function AdminDashboard({
               <div className="bg-slate-50 p-6 rounded-3xl border border-slate-200 space-y-4">
                 <div className="flex items-center gap-2 text-[#0d3d34]">
                   <Lock className="w-5 h-5 text-amber-600" />
-                  <h3 className="font-['Playfair_Display'] text-xl font-bold">Segurança & Senha</h3>
+                  <h3 className="font-['Playfair_Display'] text-xl font-bold">Alterar Senha de Acesso</h3>
                 </div>
+                <p className="text-xs text-slate-500">
+                  Atualize a senha utilizada para acessar o painel administrativo do site.
+                </p>
 
-                {cloudEnabled ? (
-                  <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2 text-xs text-slate-700 leading-relaxed">
-                    <p className="font-bold text-[#0d3d34]">Senha gerenciada na Vercel</p>
-                    <p>
-                      A autenticação administrativa usa diretamente a variável <strong className="font-mono text-[#0d3d34]">ADMIN_PASSWORD</strong> configurada nas Environment Variables da Vercel.
-                    </p>
-                    <p>
-                      Para alterar sua senha, acesse o painel da Vercel em <strong>Settings → Environment Variables</strong>, atualize <strong className="font-mono">ADMIN_PASSWORD</strong> e faça um <strong>Redeploy</strong>.
-                    </p>
-                  </div>
-                ) : (
-                  <form onSubmit={handleChangePassword} className="space-y-4">
-                    {passMessage && (
-                      <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900">
-                        {passMessage}
-                      </div>
-                    )}
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Nova Senha Local</label>
-                      <input
-                        type="password"
-                        required
-                        placeholder="Mínimo 4 caracteres"
-                        value={newPassword}
-                        onChange={e => setNewPassword(e.target.value)}
-                        className="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Confirmar Senha</label>
-                      <input
-                        type="password"
-                        required
-                        placeholder="Repita a senha"
-                        value={confirmPassword}
-                        onChange={e => setConfirmPassword(e.target.value)}
-                        className="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      className="bg-[#0d3d34] hover:bg-[#134e48] text-white px-5 py-3 rounded-xl font-bold text-xs flex items-center gap-2 cursor-pointer"
+                <form onSubmit={handleChangePassword} className="space-y-4">
+                  {passNotice && (
+                    <div
+                      className={`p-3 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
+                        passNotice.type === 'success'
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                          : 'bg-red-50 border-red-200 text-red-800'
+                      }`}
                     >
-                      <Lock className="w-4 h-4 text-amber-400" /> Atualizar Senha
-                    </button>
-                  </form>
-                )}
+                      {passNotice.type === 'success' ? (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      ) : (
+                        <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                      )}
+                      <span>{passNotice.text}</span>
+                    </div>
+                  )}
+
+                  {(cloudEnabled || hasLocalAdminPassword()) && (
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Senha Atual</label>
+                      <input
+                        type="password"
+                        required
+                        placeholder="Digite a senha atual"
+                        value={currentPassword}
+                        onChange={e => setCurrentPassword(e.target.value)}
+                        className="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm"
+                      />
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Nova Senha</label>
+                    <input
+                      type="password"
+                      required
+                      placeholder="Mínimo 4 caracteres"
+                      value={newPassword}
+                      onChange={e => setNewPassword(e.target.value)}
+                      className="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Confirmar Nova Senha</label>
+                    <input
+                      type="password"
+                      required
+                      placeholder="Repita a nova senha"
+                      value={confirmPassword}
+                      onChange={e => setConfirmPassword(e.target.value)}
+                      className="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={changingPassword}
+                    className="bg-[#0d3d34] hover:bg-[#134e48] disabled:opacity-60 text-white px-5 py-3 rounded-xl font-bold text-xs flex items-center gap-2 cursor-pointer"
+                  >
+                    {changingPassword ? (
+                      <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
+                    ) : (
+                      <Lock className="w-4 h-4 text-amber-400" />
+                    )}
+                    Salvar Nova Senha
+                  </button>
+                </form>
               </div>
 
               {/* Backup JSON Panel */}
@@ -664,7 +726,7 @@ export default function AdminDashboard({
                       onClick={handleImport}
                       className="bg-[#0d3d34] hover:bg-[#134e48] text-white px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Upload className="w-4 h-4 text-amber-400" /> Restaurar na Vercel
+                      <Upload className="w-4 h-4 text-amber-400" /> Restaurar Backup
                     </button>
                   </div>
                 )}
