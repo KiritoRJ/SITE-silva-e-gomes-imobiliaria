@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { X, ShieldCheck, Lock, User, AlertCircle, Loader2, Cloud } from 'lucide-react';
-import { changeAdminPassword, hasLocalAdminPassword, verifyAdminPassword } from '../utils/storage';
-import { cloudAdminLogin, cloudAdminSetup, fetchAdminAuthStatus } from '../utils/cloudSync';
+import { hasLocalAdminPassword, verifyAdminPassword } from '../utils/storage';
+import { cloudAdminLogin, fetchAdminAuthStatus } from '../utils/cloudSync';
 
 interface AdminModalProps {
   isOpen: boolean;
@@ -12,25 +12,30 @@ interface AdminModalProps {
 export default function AdminModal({ isOpen, onClose, onLoginSuccess }: AdminModalProps) {
   const [username, setUsername] = useState('admin');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [checkingStatus, setCheckingStatus] = useState(false);
   const [cloudEnabled, setCloudEnabled] = useState(false);
-  const [setupRequired, setSetupRequired] = useState(false);
+  const [adminConfigured, setAdminConfigured] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
     let cancelled = false;
     setErrorMessage(null);
     setPassword('');
-    setConfirmPassword('');
     setCheckingStatus(true);
 
     fetchAdminAuthStatus().then(status => {
       if (cancelled) return;
       setCloudEnabled(status.cloudEnabled);
-      setSetupRequired(status.cloudEnabled ? status.setupRequired : !hasLocalAdminPassword());
+      setAdminConfigured(status.adminConfigured);
+      if (status.serverError) {
+        setErrorMessage(status.serverError);
+      } else if (status.cloudEnabled && !status.adminConfigured) {
+        setErrorMessage(
+          'A variável ADMIN_PASSWORD não está configurada para este ambiente na Vercel. Verifique Settings → Environment Variables.'
+        );
+      }
       setCheckingStatus(false);
     });
 
@@ -46,74 +51,34 @@ export default function AdminModal({ isOpen, onClose, onLoginSuccess }: AdminMod
     setErrorMessage(null);
 
     if (!cloudEnabled) {
-      if (username !== 'admin') {
-        setErrorMessage('Usuário inválido.');
-        return;
-      }
-
-      if (setupRequired) {
-        if (password.length < 4) {
-          setErrorMessage('A senha deve ter pelo menos 4 caracteres.');
-          return;
-        }
-        if (password !== confirmPassword) {
-          setErrorMessage('As senhas não coincidem.');
-          return;
-        }
-        changeAdminPassword(password);
-        setPassword('');
-        setConfirmPassword('');
-        onLoginSuccess();
-        onClose();
-        return;
-      }
-
-      if (verifyAdminPassword(password)) {
+      if (hasLocalAdminPassword() && username === 'admin' && verifyAdminPassword(password)) {
         setPassword('');
         onLoginSuccess();
         onClose();
       } else {
-        setErrorMessage('Usuário ou senha inválidos. Tente novamente.');
+        setErrorMessage(
+          'A senha administrativa é validada diretamente pelo servidor da Vercel (variável ADMIN_PASSWORD). Publique na Vercel para entrar.'
+        );
       }
+      return;
+    }
+
+    if (!adminConfigured) {
+      setErrorMessage(
+        'A variável ADMIN_PASSWORD não está configurada para este ambiente na Vercel.'
+      );
       return;
     }
 
     setLoading(true);
-    if (setupRequired) {
-      if (password.length < 4) {
-        setErrorMessage('A senha deve ter pelo menos 4 caracteres.');
-        setLoading(false);
-        return;
-      }
-      if (password !== confirmPassword) {
-        setErrorMessage('As senhas não coincidem.');
-        setLoading(false);
-        return;
-      }
-
-      const res = await cloudAdminSetup(username, password);
-      setLoading(false);
-      if (res.ok && res.token) {
-        setPassword('');
-        setConfirmPassword('');
-        onLoginSuccess(res.token);
-        onClose();
-      } else {
-        setErrorMessage(res.error || 'Erro ao configurar senha inicial.');
-      }
-      return;
-    }
-
     const res = await cloudAdminLogin(username, password);
     setLoading(false);
+
     if (res.ok && res.token) {
       setPassword('');
       onLoginSuccess(res.token);
       onClose();
     } else {
-      if (res.setupRequired) {
-        setSetupRequired(true);
-      }
       setErrorMessage(res.error || 'Usuário ou senha inválidos.');
     }
   };
@@ -133,25 +98,17 @@ export default function AdminModal({ isOpen, onClose, onLoginSuccess }: AdminMod
             <ShieldCheck className="w-7 h-7 text-amber-400" />
           </div>
           <h2 className="font-['Playfair_Display'] text-2xl font-bold text-[#0d3d34]">
-            {setupRequired ? 'Configurar Senha Admin' : 'Acesso Administrativo'}
+            Acesso Administrativo
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            {setupRequired
-              ? 'Primeiro acesso: defina uma senha para acessar o painel administrativo.'
-              : 'Painel de gestão da Silva e Gomes para imóveis, fotos e serviços.'}
+            Painel de gestão da Silva e Gomes para imóveis, fotos e serviços.
           </p>
 
-          {cloudEnabled ? (
+          {cloudEnabled && (
             <div className="mt-3 bg-emerald-50 border border-emerald-200 py-1.5 px-3 rounded-xl text-[11px] text-[#0d3d34] font-semibold inline-flex items-center gap-1.5">
               <Cloud className="w-3.5 h-3.5 text-emerald-700" />
               Modo Nuvem Ativo (Vercel / Upstash Redis)
             </div>
-          ) : (
-            !checkingStatus && (
-              <div className="mt-3 bg-slate-100 py-1.5 px-3 rounded-xl text-[11px] text-slate-600 font-medium inline-block">
-                Modo Local • Acesso restrito ao administrador
-              </div>
-            )
           )}
         </div>
 
@@ -184,15 +141,13 @@ export default function AdminModal({ isOpen, onClose, onLoginSuccess }: AdminMod
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
-                {setupRequired ? 'Nova Senha do Admin' : 'Senha'}
-              </label>
+              <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">Senha</label>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
                 <input
                   type="password"
                   required
-                  placeholder={setupRequired ? 'Crie uma senha forte (mín. 4 caracteres)...' : 'Digite a senha...'}
+                  placeholder="Digite a senha da Vercel..."
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0d3d34]/50"
@@ -200,30 +155,13 @@ export default function AdminModal({ isOpen, onClose, onLoginSuccess }: AdminMod
               </div>
             </div>
 
-            {setupRequired && (
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">Confirmar Senha</label>
-                <div className="relative">
-                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
-                  <input
-                    type="password"
-                    required
-                    placeholder="Repita a senha..."
-                    value={confirmPassword}
-                    onChange={e => setConfirmPassword(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0d3d34]/50"
-                  />
-                </div>
-              </div>
-            )}
-
             <button
               type="submit"
               disabled={loading}
               className="w-full bg-[#0d3d34] hover:bg-[#134e48] disabled:opacity-60 text-white py-4 rounded-2xl font-bold text-sm transition-all shadow-md mt-2 flex items-center justify-center gap-2 cursor-pointer"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-              {setupRequired ? 'Salvar Senha e Entrar' : 'Entrar no Painel Admin'}
+              Entrar no Painel Admin
             </button>
           </form>
         )}

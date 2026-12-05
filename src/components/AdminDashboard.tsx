@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { 
   X, Building2, Calculator, Settings as SettingsIcon, Lock, Download, Upload, 
   Plus, Trash2, Edit2, Save, CheckCircle2, UploadCloud, Copy, Check, Star, 
@@ -6,7 +6,6 @@ import {
 } from 'lucide-react';
 import { Property, ServiceItem, SiteSettings } from '../types';
 import { changeAdminPassword, exportAllDataJson, importAllDataJson } from '../utils/storage';
-import { cloudAdminChangePassword } from '../utils/cloudSync';
 import { compressImageFile } from '../utils/imageCompressor';
 
 interface AdminDashboardProps {
@@ -47,6 +46,7 @@ export default function AdminDashboard({
   // Property Editing State
   const [editingProperty, setEditingProperty] = useState<Property | null>(null);
   const [isAddingProperty, setIsAddingProperty] = useState(false);
+  const [confirmDeletePropertyId, setConfirmDeletePropertyId] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadFeedback, setUploadFeedback] = useState<string | null>(null);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
@@ -63,6 +63,10 @@ export default function AdminDashboard({
   // Settings State
   const [currentSettings, setCurrentSettings] = useState<SiteSettings>(settings);
   const [settingsMessage, setSettingsMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    setCurrentSettings(settings);
+  }, [settings]);
 
   // Password State
   const [newPassword, setNewPassword] = useState('');
@@ -129,7 +133,7 @@ export default function AdminDashboard({
   const handleRemovePhoto = (index: number) => {
     if (!editingProperty) return;
     if (editingProperty.imageUrls.length <= 1) {
-      alert('O imóvel precisa ter pelo menos 1 foto.');
+      setUploadFeedback('O imóvel precisa ter pelo menos 1 foto.');
       return;
     }
     const filtered = editingProperty.imageUrls.filter((_, idx) => idx !== index);
@@ -164,7 +168,7 @@ export default function AdminDashboard({
     if (!editingProperty) return;
 
     if (editingProperty.imageUrls.length === 0) {
-      alert('Por favor, adicione pelo menos uma foto ao imóvel.');
+      setUploadFeedback('Por favor, adicione pelo menos uma foto ao imóvel.');
       return;
     }
 
@@ -181,10 +185,9 @@ export default function AdminDashboard({
   };
 
   const handleDeleteProperty = (id: string) => {
-    if (window.confirm('Tem certeza que deseja excluir este imóvel?')) {
-      const updated = properties.filter(p => p.id !== id);
-      onUpdateProperties(updated);
-    }
+    const updated = properties.filter(p => p.id !== id);
+    onUpdateProperties(updated);
+    setConfirmDeletePropertyId(null);
   };
 
   const handleNewProperty = () => {
@@ -275,9 +278,13 @@ export default function AdminDashboard({
     setTimeout(() => setSettingsMessage(null), 4000);
   };
 
-  // Password Handler
-  const handleChangePassword = async (e: React.FormEvent) => {
+  // Password Handler (Local preview only when cloudEnabled is false)
+  const handleChangePassword = (e: React.FormEvent) => {
     e.preventDefault();
+    if (cloudEnabled) {
+      setPassMessage('A senha é gerenciada diretamente pela variável ADMIN_PASSWORD na Vercel.');
+      return;
+    }
     if (newPassword.length < 4) {
       setPassMessage('A senha deve ter pelo menos 4 caracteres.');
       return;
@@ -287,20 +294,8 @@ export default function AdminDashboard({
       return;
     }
 
-    if (cloudEnabled && adminToken) {
-      const res = await cloudAdminChangePassword(adminToken, newPassword);
-      if (res.ok) {
-        setPassMessage('Senha alterada com sucesso no servidor!');
-        setNewPassword('');
-        setConfirmPassword('');
-      } else {
-        setPassMessage(res.error || 'Erro ao alterar senha no servidor.');
-      }
-      return;
-    }
-
     changeAdminPassword(newPassword);
-    setPassMessage('Senha alterada com sucesso!');
+    setPassMessage('Senha local alterada com sucesso!');
     setNewPassword('');
     setConfirmPassword('');
   };
@@ -469,17 +464,35 @@ export default function AdminDashboard({
 
                         <div className="flex items-center gap-2 w-full sm:w-auto justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200">
                           <button
-                            onClick={() => { setEditingProperty(property); setIsAddingProperty(false); setUploadFeedback(null); }}
-                            className="bg-[#0d3d34] hover:bg-[#134e48] text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs"
+                            onClick={() => { setEditingProperty(property); setIsAddingProperty(false); setConfirmDeletePropertyId(null); setUploadFeedback(null); }}
+                            className="bg-[#0d3d34] hover:bg-[#134e48] text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
                           >
                             <Edit2 className="w-3.5 h-3.5 text-amber-300" /> Editar & Fotos
                           </button>
-                          <button
-                            onClick={() => handleDeleteProperty(property.id)}
-                            className="bg-red-50 hover:bg-red-100 text-red-600 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" /> Excluir
-                          </button>
+
+                          {confirmDeletePropertyId === property.id ? (
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                onClick={() => handleDeleteProperty(property.id)}
+                                className="bg-red-600 hover:bg-red-700 text-white px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                              >
+                                Confirmar
+                              </button>
+                              <button
+                                onClick={() => setConfirmDeletePropertyId(null)}
+                                className="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                              >
+                                Cancelar
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              onClick={() => setConfirmDeletePropertyId(property.id)}
+                              className="bg-red-50 hover:bg-red-100 text-red-600 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" /> Excluir
+                            </button>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -1137,49 +1150,64 @@ export default function AdminDashboard({
 
           {/* TAB 4: SECURITY / CHANGE PASSWORD */}
           {activeTab === 'security' && (
-            <form onSubmit={handleChangePassword} className="space-y-6 max-w-md">
-              <div>
-                <h3 className="font-['Playfair_Display'] text-xl font-bold text-slate-900">Segurança & Senha Administrativa</h3>
-                <p className="text-xs text-slate-500">Troque a senha de acesso ao painel do site de forma simples e criptografada.</p>
-              </div>
-
-              {passMessage && (
-                <div className={`p-4 rounded-2xl text-xs font-semibold ${passMessage.includes('sucesso') ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-red-50 text-red-800 border border-red-200'}`}>
-                  {passMessage}
+            cloudEnabled ? (
+              <div className="space-y-4 max-w-xl bg-emerald-50/70 border border-emerald-200 rounded-3xl p-6">
+                <div className="flex items-center gap-2.5 text-[#0d3d34]">
+                  <Lock className="w-5 h-5 text-amber-600 shrink-0" />
+                  <h3 className="font-['Playfair_Display'] text-xl font-bold">Senha Protegida na Vercel</h3>
                 </div>
-              )}
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Nova Senha</label>
-                <input
-                  type="password"
-                  required
-                  placeholder="Mínimo 4 caracteres"
-                  value={newPassword}
-                  onChange={e => setNewPassword(e.target.value)}
-                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm"
-                />
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  A senha administrativa é validada diretamente pela variável <strong className="font-mono text-[#0d3d34]">ADMIN_PASSWORD</strong> configurada nas Environment Variables da Vercel.
+                </p>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Para alterar a senha de acesso, acesse o painel da Vercel em <strong>Settings → Environment Variables</strong>, edite o valor de <strong className="font-mono">ADMIN_PASSWORD</strong> e faça um novo <strong>Redeploy</strong>.
+                </p>
               </div>
+            ) : (
+              <form onSubmit={handleChangePassword} className="space-y-6 max-w-md">
+                <div>
+                  <h3 className="font-['Playfair_Display'] text-xl font-bold text-slate-900">Segurança & Senha Local</h3>
+                  <p className="text-xs text-slate-500">Altere a senha local para testes fora da Vercel.</p>
+                </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Confirme a Nova Senha</label>
-                <input
-                  type="password"
-                  required
-                  placeholder="Repita a nova senha"
-                  value={confirmPassword}
-                  onChange={e => setConfirmPassword(e.target.value)}
-                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm"
-                />
-              </div>
+                {passMessage && (
+                  <div className={`p-4 rounded-2xl text-xs font-semibold ${passMessage.includes('sucesso') ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-red-50 text-red-800 border border-red-200'}`}>
+                    {passMessage}
+                  </div>
+                )}
 
-              <button
-                type="submit"
-                className="bg-[#0d3d34] hover:bg-[#134e48] text-white px-6 py-3.5 rounded-2xl font-bold text-xs transition-all flex items-center gap-2 shadow-md"
-              >
-                <Lock className="w-4 h-4 text-amber-400" /> Atualizar Senha Admin
-              </button>
-            </form>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Nova Senha</label>
+                  <input
+                    type="password"
+                    required
+                    placeholder="Mínimo 4 caracteres"
+                    value={newPassword}
+                    onChange={e => setNewPassword(e.target.value)}
+                    className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Confirme a Nova Senha</label>
+                  <input
+                    type="password"
+                    required
+                    placeholder="Repita a nova senha"
+                    value={confirmPassword}
+                    onChange={e => setConfirmPassword(e.target.value)}
+                    className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="bg-[#0d3d34] hover:bg-[#134e48] text-white px-6 py-3.5 rounded-2xl font-bold text-xs transition-all flex items-center gap-2 shadow-md cursor-pointer"
+                >
+                  <Lock className="w-4 h-4 text-amber-400" /> Atualizar Senha
+                </button>
+              </form>
+            )
           )}
 
           {/* TAB 5: BACKUP & GITHUB DEPLOYMENT EXPORT */}
