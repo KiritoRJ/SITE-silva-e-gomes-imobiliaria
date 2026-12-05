@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowLeftRight, Building2, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
 import { SiteArea, SiteSettings } from '../types';
+import { initialSettings } from '../data/initialData';
 
 interface FooterProps {
   settings: SiteSettings;
@@ -20,12 +21,13 @@ export default function Footer({
 }: FooterProps) {
   const isImobiliaria = area === 'imobiliaria';
   const otherArea: SiteArea = isImobiliaria ? 'contabilidade' : 'imobiliaria';
+  const contab = settings.contabilidadeContent ?? initialSettings.contabilidadeContent!;
+  const crcLine = contab.founders.map(f => f.crc).filter(Boolean).join(' & ');
 
   return (
     <footer className="bg-[#082822] text-slate-300 pt-16 pb-12 border-t border-emerald-900/60">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {/* Col 1: Brand */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               {settings.logoUrl ? (
@@ -42,7 +44,7 @@ export default function Footer({
               )}
               <div>
                 <span className="font-['Playfair_Display'] text-xl font-bold text-white tracking-tight block leading-none">
-                  SILVA <span className="text-amber-400 font-normal">e</span> GOMES
+                  {settings.companyName}
                 </span>
                 <span className="text-[10px] uppercase tracking-widest text-emerald-200/80 block mt-1">
                   {isImobiliaria ? 'Divisão Imobiliária' : 'Divisão Contábil • Desde 2012'}
@@ -58,12 +60,11 @@ export default function Footer({
             </p>
             {!isImobiliaria && (
               <p className="text-[11px] font-semibold text-amber-300/90">
-                CNPJ: 17.937.283/0001-03 • CRC PA-021739/O & PA-022965/O
+                CNPJ: {contab.cnpj} {crcLine ? `• ${crcLine}` : ''}
               </p>
             )}
           </div>
 
-          {/* Col 2: Quick Links */}
           <div className="space-y-4">
             <h4 className="text-xs font-bold text-amber-300 uppercase tracking-widest">Navegação</h4>
             <ul className="space-y-2 text-xs font-medium text-emerald-100/80">
@@ -135,22 +136,19 @@ export default function Footer({
             </ul>
           </div>
 
-          {/* Col 3: Contacts */}
           <div className="space-y-4">
             <h4 className="text-xs font-bold text-amber-300 uppercase tracking-widest">Atendimento</h4>
             <div className="space-y-3 text-xs text-emerald-100/90">
-              <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>{settings.phones[0]} (WhatsApp)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>{settings.phones[1]} (WhatsApp)</span>
-              </div>
-              {!isImobiliaria && (
+              {settings.phones.map((phone, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <Phone className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span>{phone} (WhatsApp)</span>
+                </div>
+              ))}
+              {!isImobiliaria && contab.accountingWhatsapp && (
                 <div className="flex items-center gap-2">
                   <Phone className="w-4 h-4 text-amber-400 shrink-0" />
-                  <span>(91) 98161-3863 (WhatsApp Contábil)</span>
+                  <span>{contab.accountingWhatsapp} (WhatsApp Contábil)</span>
                 </div>
               )}
               <div className="flex items-center gap-2">
@@ -161,38 +159,41 @@ export default function Footer({
                 <MapPin className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                 <span>
                   {settings.address}
-                  {!isImobiliaria ? ' • Residencial Mont Sinai (Ananindeua - PA)' : ''}
+                  {!isImobiliaria && contab.ananindeuaAddress ? ` • ${contab.ananindeuaAddress}` : ''}
                 </span>
               </div>
-              {!isImobiliaria && (
+              {!isImobiliaria && (contab.instagramUrl || contab.facebookUrl) && (
                 <div className="flex items-center gap-3 pt-1">
-                  <a
-                    href="https://www.instagram.com/adrcontabilidadebel/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-amber-300 hover:text-amber-200 font-semibold inline-flex items-center gap-1"
-                  >
-                    Instagram <ExternalLink className="w-3 h-3" />
-                  </a>
-                  <span className="text-emerald-700">•</span>
-                  <a
-                    href="https://www.facebook.com/Contabilidadeadr?mibextid=ZbWKwL"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-amber-300 hover:text-amber-200 font-semibold inline-flex items-center gap-1"
-                  >
-                    Facebook <ExternalLink className="w-3 h-3" />
-                  </a>
+                  {contab.instagramUrl && (
+                    <a
+                      href={contab.instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-amber-300 hover:text-amber-200 font-semibold inline-flex items-center gap-1"
+                    >
+                      Instagram <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                  {contab.instagramUrl && contab.facebookUrl && <span className="text-emerald-700">•</span>}
+                  {contab.facebookUrl && (
+                    <a
+                      href={contab.facebookUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-amber-300 hover:text-amber-200 font-semibold inline-flex items-center gap-1"
+                    >
+                      Facebook <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
                 </div>
               )}
             </div>
           </div>
 
-          {/* Col 4: Admin Access & Info */}
           <div className="space-y-4">
             <h4 className="text-xs font-bold text-amber-300 uppercase tracking-widest">Gestão Interna</h4>
             <p className="text-xs text-emerald-100/70">
-              Painel seguro para gerenciar imóveis, serviços, fotos e configurações do site.
+              Painel seguro para gerenciar imóveis, serviços, planos, equipe e textos do site na Vercel.
             </p>
             <button
               type="button"
@@ -205,7 +206,7 @@ export default function Footer({
         </div>
 
         <div className="pt-8 border-t border-emerald-900/60 flex flex-col sm:flex-row items-center justify-between text-xs text-emerald-300/60 gap-4">
-          <p>© {new Date().getFullYear()} Silva e Gomes Imobiliária e Contabilidade. Todos os direitos reservados.</p>
+          <p>© {new Date().getFullYear()} {settings.companyName} Imobiliária e Contabilidade. Todos os direitos reservados.</p>
           <p className="flex items-center gap-1">Belém & Ananindeua - Pará • Brasil</p>
         </div>
       </div>

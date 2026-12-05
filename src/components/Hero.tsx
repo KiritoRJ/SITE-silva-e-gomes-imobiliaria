@@ -18,7 +18,9 @@ import {
   Sparkles,
   TrendingDown,
 } from 'lucide-react';
+import { initialSettings } from '../data/initialData';
 import { SiteArea, SiteSettings } from '../types';
+import { formatBRL } from './CurrencyInput';
 
 interface HeroProps {
   settings: SiteSettings;
@@ -28,232 +30,50 @@ interface HeroProps {
   onSearchFilter?: (type: string, status: string) => void;
 }
 
-interface HeroSlide {
-  id: string;
-  title: string;
-  type: string;
-  status: string;
-  price: string;
-  location: string;
-  beds: number;
-  baths: number;
-  area: number;
-  image: string;
-  tag: string;
-}
-
-const heroSlides: HeroSlide[] = [
-  {
-    id: 'slide-1',
-    title: 'Mansão dos Lagos com Piscina de Borda Infinita',
-    type: 'Casa em Condomínio',
-    status: 'Venda',
-    price: 'R$ 2.850.000',
-    location: 'Condomínio Fechado de Alto Padrão, Belém - PA',
-    beds: 5,
-    baths: 6,
-    area: 480,
-    image: '/src/assets/images/hero_luxury_home_1796424338407.jpg',
-    tag: 'Destaque Exclusivo',
-  },
-  {
-    id: 'slide-2',
-    title: 'Cobertura Duplex Cinematográfica com Vista Panorâmica',
-    type: 'Apartamento Duplex',
-    status: 'Venda',
-    price: 'R$ 1.980.000',
-    location: 'Umarizal, Belém - PA',
-    beds: 4,
-    baths: 5,
-    area: 320,
-    image: '/src/assets/images/luxury_penthouse_view_1796424353019.jpg',
-    tag: 'Vista Baía de Guajará',
-  },
-  {
-    id: 'slide-3',
-    title: 'Residência Neoclássica Contemporânea em Vidro Duplo',
-    type: 'Casa de Luxo',
-    status: 'Venda',
-    price: 'R$ 1.750.000',
-    location: 'Parque Verde, Belém - PA',
-    beds: 4,
-    baths: 5,
-    area: 360,
-    image: '/src/assets/images/modern_luxury_mansion_1796424370354.jpg',
-    tag: 'Design Moderno',
-  },
-];
-
-interface AccountingSlide {
-  id: string;
-  tag: string;
-  title: string;
-  subtitle: string;
-  highlights: string[];
-  metricLabel: string;
-  metricValue: string;
-  whatsappMsg: string;
-}
-
-const accountingSlides: AccountingSlide[] = [
-  {
-    id: 'acc-1',
-    tag: 'Desde 2012 • 100% Paraense (CRC PA)',
-    title: 'Abra ou Regularize seu CNPJ com Menos Impostos e Máxima Segurança',
-    subtitle:
-      'Atendemos desde MEIs até pequenas e grandes empresas em Belém, Ananindeua e todo o Pará, garantindo conformidade fiscal e redução legal da carga tributária.',
-    highlights: [
-      'Abertura ágil de CNPJ com enquadramento no melhor regime fiscal',
-      'Emissão de notas fiscais, guias tributárias e escrituração fiscal',
-      'Contadores responsáveis: Adriana Silva e Luiz Carlos Gomes',
-    ],
-    metricLabel: 'Experiência',
-    metricValue: 'Desde 2012',
-    whatsappMsg: 'Olá! Gostaria de abrir ou regularizar um CNPJ com a equipe contábil da Silva e Gomes.',
-  },
-  {
-    id: 'acc-2',
-    tag: 'Plano Exclusivo • Controle MEI',
-    title: 'Controle MEI: Muito Além do seu CNPJ com 50% OFF nos 3 Primeiros Meses',
-    subtitle:
-      '60% dos MEIs encerram em até 5 anos por falta de gestão. Cuide das guias DAS, Notas Fiscais, Declaração Anual e IRPF do titular por R$ 125/mês no lançamento.',
-    highlights: [
-      'Emissão de DAS mensal com lembretes e emissão de Notas Fiscais',
-      'Abertura, alterações, parcelamentos e consulta de débitos no CNPJ',
-      'Declaração Anual do MEI (DASN-SIMEI) + IRPF do titular inclusos',
-    ],
-    metricLabel: 'Lançamento',
-    metricValue: 'R$ 125/mês',
-    whatsappMsg: 'Olá! Quero saber mais sobre o Plano Controle MEI (50% OFF nos 3 primeiros meses).',
-  },
-  {
-    id: 'acc-3',
-    tag: 'Pessoa Jurídica & Pessoa Física',
-    title: 'Folha de Pagamento, IRPF, Herança, Aluguéis e Regularização de CPF',
-    subtitle:
-      'Tudo em um só lugar: demonstrações contábeis, folha e eSocial para empresas, além de IRPF, INSS, ganho de capital, DARF de aluguel e ITR rural para pessoas físicas.',
-    highlights: [
-      'PJ: Balanço, DRE, livros fiscais, folha de pagamento e contracheques',
-      'PF: IRPF, regularização de CPF e débitos na Receita Federal',
-      'PF: DARF de aluguel mensal, herança/doação, Livro Caixa e ITR rural',
-    ],
-    metricLabel: 'Soluções',
-    metricValue: 'PJ & PF',
-    whatsappMsg: 'Olá! Preciso de atendimento contábil para Empresa (PJ) ou Pessoa Física (IRPF/CPF/DARF).',
-  },
-];
-
-interface PromoSlide {
-  id: string;
-  badge: string;
-  title: string;
-  description: string;
-  ctaLabel: string;
-  whatsappMsg: string;
-  subnote: string;
-}
-
-const imobiliariaPromoSlides: PromoSlide[] = [
-  {
-    id: 'imob-promo-1',
-    badge: 'Imobiliária Premium • CRECI',
-    title: 'Compre, Venda ou Alugue seu Imóvel com Total Segurança Jurídica',
-    description:
-      'Corretores credenciados em Belém para avaliar seu imóvel, filtrar compradores qualificados e conduzir a documentação até a entrega das chaves.',
-    ctaLabel: 'Falar com Corretor Agora',
-    whatsappMsg: 'Olá! Estou na área Imobiliária da Silva e Gomes e gostaria de atendimento para compra, venda ou locação.',
-    subnote: 'Resposta rápida em até 5 minutos',
-  },
-  {
-    id: 'imob-promo-2',
-    badge: 'Avaliação & Financiamento',
-    title: 'Simulação Bancária e Avaliação Mercadológica Gratuita em Belém',
-    description:
-      'Acompanhe a aprovação do financiamento nos principais bancos, conferência de certidões e contratos blindados sem surpresas.',
-    ctaLabel: 'Avaliar ou Financiar Imóvel',
-    whatsappMsg: 'Olá! Gostaria de solicitar uma avaliação de imóvel ou simulação de financiamento bancário.',
-    subnote: 'Suporte completo do contrato à escritura',
-  },
-  {
-    id: 'imob-promo-3',
-    badge: 'Regularização Documental',
-    title: 'Escritura, ITBI, Registro em Cartório e Inventário Sem Burocracia',
-    description:
-      'Nossa equipe resolve pendências de documentação imobiliária e transmite tranquilidade para compradores, vendedores e investidores.',
-    ctaLabel: 'Regularizar Documentação',
-    whatsappMsg: 'Olá! Preciso de assessoria para regularização documental de imóvel.',
-    subnote: 'Atendimento presencial e digital em toda a região',
-  },
-];
-
-const contabilidadePromoSlides: PromoSlide[] = [
-  {
-    id: 'cont-promo-1',
-    badge: 'Contabilidade Estratégica • CRC',
-    title: 'Reduza Impostos Legalmente e Regularize sua Empresa Sem Complicações',
-    description:
-      'Abertura de CNPJ, migração de MEI para ME, emissão de notas fiscais e relatórios semanais/mensais para você pagar apenas o necessário.',
-    ctaLabel: 'Falar com Contador Agora',
-    whatsappMsg: 'Olá! Estou na área de Contabilidade da Silva e Gomes e gostaria de atendimento para minha empresa.',
-    subnote: 'Atendimento 100% Paraense desde 2012',
-  },
-  {
-    id: 'cont-promo-2',
-    badge: 'Plano Controle MEI • 50% OFF',
-    title: 'MEI em Dia por R$ 125/mês nos 3 Primeiros Meses com IRPF Incluso',
-    description:
-      'Emissão mensal de guias DAS, notas fiscais, consulta de débitos, parcelamentos e declaração anual (DASN-SIMEI) com suporte dedicado.',
-    ctaLabel: 'Contratar Controle MEI',
-    whatsappMsg: 'Olá! Quero contratar o Plano Controle MEI por R$ 125 nos primeiros 3 meses.',
-    subnote: 'Economia real com gestão financeira para MEI',
-  },
-  {
-    id: 'cont-promo-3',
-    badge: 'Pessoa Física & Receita Federal',
-    title: 'IRPF, Regularização de CPF, DARF de Aluguel, Herança e ITR Rural',
-    description:
-      'Atendimento completo para pessoa física: retificação de IRPF, quitação de débitos, INSS, ganho de capital, livro caixa e inventário fiscal.',
-    ctaLabel: 'Consultar Especialista',
-    whatsappMsg: 'Olá! Preciso de consultoria contábil para Pessoa Física (IRPF, CPF, DARF ou ITR).',
-    subnote: 'Sigilo absoluto e atendimento direto no WhatsApp',
-  },
-];
-
 export default function Hero({ settings, area, onBackToSelector, onSwitchArea }: HeroProps) {
   const isImobiliaria = area === 'imobiliaria';
+  const imob = settings.imobiliariaContent || initialSettings.imobiliariaContent!;
+  const contab = settings.contabilidadeContent || initialSettings.contabilidadeContent!;
+
+  const heroSlides = imob.heroSlides.length > 0 ? imob.heroSlides : initialSettings.imobiliariaContent!.heroSlides;
+  const accountingSlides =
+    contab.heroSlides.length > 0 ? contab.heroSlides : initialSettings.contabilidadeContent!.heroSlides;
+  const promoSlides = isImobiliaria
+    ? imob.promoSlides.length > 0
+      ? imob.promoSlides
+      : initialSettings.imobiliariaContent!.promoSlides
+    : contab.promoSlides.length > 0
+      ? contab.promoSlides
+      : initialSettings.contabilidadeContent!.promoSlides;
+
   const [currentSlide, setCurrentSlide] = useState(0);
   const [currentAccSlide, setCurrentAccSlide] = useState(0);
   const [currentPromo, setCurrentPromo] = useState(0);
 
-  const promoSlides = isImobiliaria ? imobiliariaPromoSlides : contabilidadePromoSlides;
-
-  // Reset slide index when switching area
   useEffect(() => {
     setCurrentSlide(0);
     setCurrentAccSlide(0);
     setCurrentPromo(0);
   }, [area]);
 
-  // Auto rotate property slides when in Imobiliária
   useEffect(() => {
-    if (!isImobiliaria) return;
+    if (!isImobiliaria || heroSlides.length <= 1) return;
     const timer = setInterval(() => {
       setCurrentSlide(prev => (prev + 1) % heroSlides.length);
     }, 6000);
     return () => clearInterval(timer);
-  }, [isImobiliaria]);
+  }, [isImobiliaria, heroSlides.length]);
 
-  // Auto rotate accounting slides when in Contabilidade
   useEffect(() => {
-    if (isImobiliaria) return;
+    if (isImobiliaria || accountingSlides.length <= 1) return;
     const timer = setInterval(() => {
       setCurrentAccSlide(prev => (prev + 1) % accountingSlides.length);
     }, 6000);
     return () => clearInterval(timer);
-  }, [isImobiliaria]);
+  }, [isImobiliaria, accountingSlides.length]);
 
-  // Auto rotate promotional slides
   useEffect(() => {
+    if (promoSlides.length <= 1) return;
     const promoTimer = setInterval(() => {
       setCurrentPromo(prev => (prev + 1) % promoSlides.length);
     }, 5000);
@@ -261,24 +81,22 @@ export default function Hero({ settings, area, onBackToSelector, onSwitchArea }:
   }, [promoSlides.length]);
 
   const handleWhatsApp = (customMessage?: string) => {
-    const phone = settings.phones[0].replace(/\D/g, '');
+    const rawPhone = isImobiliaria ? settings.phones[0] : contab.accountingWhatsapp || settings.phones[0];
+    const phone = rawPhone.replace(/\D/g, '');
     const msg =
       customMessage ||
       `Olá! Estive navegando pela área de ${isImobiliaria ? 'Imobiliária' : 'Contabilidade'} da Silva e Gomes e gostaria de atendimento.`;
     window.open(`https://wa.me/55${phone}?text=${encodeURIComponent(msg)}`, '_blank');
   };
 
-  const activeSlide = heroSlides[currentSlide];
-  const activeAccSlide = accountingSlides[currentAccSlide];
-  const activePromo = promoSlides[currentPromo];
+  const activeSlide = heroSlides[currentSlide % heroSlides.length];
+  const activeAccSlide = accountingSlides[currentAccSlide % accountingSlides.length];
+  const activePromo = promoSlides[currentPromo % promoSlides.length];
 
   return (
     <div id="inicio" className="relative bg-gradient-to-b from-[#fafbf9] via-[#ffffff] to-[#f3f7f4] text-slate-800 overflow-hidden border-b border-emerald-950/5">
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -z-1" />
-      <div className="absolute top-1/3 right-10 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none -z-1" />
-
       <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-4 sm:pt-6 pb-12 lg:pb-16">
-        {/* TOP AREA BAR: Clear Return + Switch Option */}
+        {/* TOP AREA BAR */}
         <div className="mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-2.5">
           <button
             type="button"
@@ -299,12 +117,9 @@ export default function Hero({ settings, area, onBackToSelector, onSwitchArea }:
           </button>
         </div>
 
-        {/* ============================================================ */}
-        {/* HERO SHOWCASE: SEPARATED BY AREA                             */}
-        {/* ============================================================ */}
+        {/* HERO SHOWCASE */}
         {isImobiliaria ? (
           <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-emerald-900/10 bg-[#0d3d34] md:bg-slate-900 group">
-            {/* Image Container */}
             <div className="relative h-[220px] sm:h-[300px] md:h-auto md:aspect-[21/9] lg:aspect-[24/10] md:max-h-[540px] overflow-hidden bg-slate-900">
               <img
                 src={activeSlide.image}
@@ -316,7 +131,6 @@ export default function Hero({ settings, area, onBackToSelector, onSwitchArea }:
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-black/25 md:from-slate-950/85 md:via-slate-950/30" />
               <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-slate-950/60 via-transparent to-transparent" />
 
-              {/* Top Badges */}
               <div className="absolute top-3 sm:top-5 left-3 sm:left-6 right-3 sm:right-6 flex items-center justify-between pointer-events-none">
                 <div className="flex items-center gap-1.5 sm:gap-2">
                   <span className="bg-[#0d3d34]/90 backdrop-blur-md text-amber-300 border border-amber-400/30 font-bold text-[10px] sm:text-xs uppercase px-2.5 sm:px-3 py-1 rounded-full flex items-center gap-1 shadow-md">
@@ -329,11 +143,10 @@ export default function Hero({ settings, area, onBackToSelector, onSwitchArea }:
                 </div>
 
                 <div className="bg-black/60 backdrop-blur-md text-white font-mono text-[10px] sm:text-xs px-2.5 py-0.5 sm:py-1 rounded-full border border-white/20">
-                  0{currentSlide + 1} / 0{heroSlides.length}
+                  0{(currentSlide % heroSlides.length) + 1} / 0{heroSlides.length}
                 </div>
               </div>
 
-              {/* Desktop Overlay Info */}
               <div className="hidden md:flex absolute bottom-6 left-6 right-6 items-end justify-between gap-4">
                 <div className="space-y-1.5 max-w-2xl text-white">
                   <div className="flex items-center gap-1.5 text-xs text-emerald-300 font-medium">
@@ -360,7 +173,9 @@ export default function Hero({ settings, area, onBackToSelector, onSwitchArea }:
                 <div className="flex items-center gap-2.5 shrink-0">
                   <div className="bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-amber-300/40 text-slate-900 shadow-lg">
                     <span className="text-[9px] uppercase font-bold text-slate-500 block leading-tight">Valor Especial</span>
-                    <span className="text-base font-extrabold text-[#0d3d34]">{activeSlide.price}</span>
+                    <span className="text-base font-extrabold text-[#0d3d34]">
+                      {formatBRL(activeSlide.price, false)}
+                    </span>
                   </div>
 
                   <button
@@ -377,7 +192,6 @@ export default function Hero({ settings, area, onBackToSelector, onSwitchArea }:
                 </div>
               </div>
 
-              {/* Navigation Arrows */}
               <button
                 type="button"
                 onClick={() => setCurrentSlide(prev => (prev - 1 + heroSlides.length) % heroSlides.length)}
@@ -396,7 +210,6 @@ export default function Hero({ settings, area, onBackToSelector, onSwitchArea }:
               </button>
             </div>
 
-            {/* Mobile Info Strip */}
             <div className="md:hidden bg-[#0d3d34] text-white p-4 space-y-2.5">
               <div className="space-y-1">
                 <div className="flex items-center gap-1 text-[11px] text-emerald-300 font-medium">
@@ -423,7 +236,9 @@ export default function Hero({ settings, area, onBackToSelector, onSwitchArea }:
               <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-white/15">
                 <div className="bg-white/95 px-2.5 py-1 rounded-xl text-slate-900 shadow-xs">
                   <span className="text-[9px] uppercase font-bold text-slate-500 block leading-none">Valor</span>
-                  <span className="text-sm font-extrabold text-[#0d3d34]">{activeSlide.price}</span>
+                  <span className="text-sm font-extrabold text-[#0d3d34]">
+                    {formatBRL(activeSlide.price, false)}
+                  </span>
                 </div>
 
                 <button
@@ -441,11 +256,7 @@ export default function Hero({ settings, area, onBackToSelector, onSwitchArea }:
             </div>
           </div>
         ) : (
-          /* CONTABILIDADE EXCLUSIVE HERO BANNER */
           <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-amber-400/25 bg-gradient-to-br from-[#082822] via-[#0d3d34] to-[#134e44] text-white p-6 sm:p-10 lg:p-12">
-            <div className="absolute -top-24 -right-24 w-96 h-96 bg-amber-400/12 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-emerald-400/12 rounded-full blur-3xl pointer-events-none" />
-
             <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-7 space-y-4">
                 <div className="inline-flex items-center gap-2 bg-amber-400/15 border border-amber-400/35 text-amber-300 px-3 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider">
@@ -511,12 +322,14 @@ export default function Hero({ settings, area, onBackToSelector, onSwitchArea }:
                         onClick={() => setCurrentAccSlide(idx)}
                         aria-label={`Destaque Contábil ${idx + 1}`}
                         className={`h-2 rounded-full transition-all cursor-pointer ${
-                          currentAccSlide === idx ? 'w-6 bg-amber-400' : 'w-2 bg-white/30 hover:bg-white/60'
+                          currentAccSlide % accountingSlides.length === idx
+                            ? 'w-6 bg-amber-400'
+                            : 'w-2 bg-white/30 hover:bg-white/60'
                         }`}
                       />
                     ))}
                     <span className="ml-2 text-[11px] font-mono text-emerald-200/80">
-                      0{currentAccSlide + 1} / 0{accountingSlides.length}
+                      0{(currentAccSlide % accountingSlides.length) + 1} / 0{accountingSlides.length}
                     </span>
                   </div>
 
@@ -544,14 +357,9 @@ export default function Hero({ settings, area, onBackToSelector, onSwitchArea }:
           </div>
         )}
 
-        {/* ============================================================ */}
-        {/* AREA-SPECIFIC CONVERSION HUB                                 */}
-        {/* ============================================================ */}
+        {/* AREA-SPECIFIC CONVERSION HUB */}
         <div className="mt-8 space-y-6">
-          {/* Promo Slider */}
           <div className="bg-gradient-to-r from-[#0d3d34] via-[#114b3f] to-[#0d3d34] text-white p-5 sm:p-8 rounded-2xl sm:rounded-3xl shadow-xl border border-amber-400/30 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-80 h-80 bg-amber-400/10 rounded-full blur-2xl pointer-events-none" />
-
             <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 sm:gap-6">
               <div className="space-y-2.5 max-w-2xl">
                 <div className="inline-flex items-center gap-2 bg-amber-400/20 text-amber-300 border border-amber-400/30 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider">
@@ -585,12 +393,12 @@ export default function Hero({ settings, area, onBackToSelector, onSwitchArea }:
                     onClick={() => setCurrentPromo(idx)}
                     aria-label={`Slide ${idx + 1}`}
                     className={`h-2 rounded-full transition-all cursor-pointer ${
-                      currentPromo === idx ? 'w-6 bg-amber-400' : 'w-2 bg-white/30 hover:bg-white/60'
+                      currentPromo % promoSlides.length === idx ? 'w-6 bg-amber-400' : 'w-2 bg-white/30 hover:bg-white/60'
                     }`}
                   />
                 ))}
                 <span className="ml-2 text-[11px] font-mono text-emerald-200/80">
-                  0{currentPromo + 1} / 0{promoSlides.length}
+                  0{(currentPromo % promoSlides.length) + 1} / 0{promoSlides.length}
                 </span>
               </div>
 
@@ -615,7 +423,6 @@ export default function Hero({ settings, area, onBackToSelector, onSwitchArea }:
             </div>
           </div>
 
-          {/* Focused Area Highlights (Single-area Bento) */}
           {isImobiliaria ? (
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
               <div className="lg:col-span-3 relative overflow-hidden bg-gradient-to-br from-[#0d3d34] via-[#114b3f] to-[#082b24] p-6 sm:p-8 rounded-3xl border border-amber-400/25 shadow-xl flex flex-col justify-between">
@@ -625,7 +432,7 @@ export default function Hero({ settings, area, onBackToSelector, onSwitchArea }:
                       <Building2 className="w-6 h-6 text-amber-300" />
                     </div>
                     <span className="bg-amber-400/15 text-amber-300 border border-amber-400/30 text-[11px] font-bold px-3 py-1 rounded-lg uppercase tracking-wider">
-                      CRECI Especialistas
+                      {imob.creciBadge}
                     </span>
                   </div>
 
@@ -679,14 +486,12 @@ export default function Hero({ settings, area, onBackToSelector, onSwitchArea }:
               <div className="lg:col-span-2 bg-white p-6 sm:p-8 rounded-3xl border border-emerald-950/10 shadow-sm flex flex-col justify-between space-y-5">
                 <div className="space-y-3">
                   <span className="text-xs font-bold uppercase tracking-widest text-amber-700 block">
-                    Proprietários & Compradores
+                    {imob.sidebarTag}
                   </span>
                   <h3 className="font-['Playfair_Display'] text-xl font-bold text-[#0d3d34]">
-                    Quer anunciar ou buscar um imóvel específico?
+                    {imob.sidebarTitle}
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    Conte nossa equipe exatamente o perfil de imóvel que você procura em Belém ou envie os dados do seu imóvel para avaliação.
-                  </p>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{imob.sidebarText}</p>
                 </div>
 
                 <div className="space-y-2.5 text-xs text-slate-700 font-medium">
@@ -738,13 +543,13 @@ export default function Hero({ settings, area, onBackToSelector, onSwitchArea }:
                     <div className="flex items-start gap-2.5 text-xs font-medium text-emerald-50/95">
                       <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                       <span>
-                        <strong className="text-white">Planejamento Tributário</strong> que gera economia real todos os meses
+                        <strong className="text-white">Plano Controle MEI</strong> com 50% OFF nos 3 primeiros meses
                       </span>
                     </div>
                     <div className="flex items-start gap-2.5 text-xs font-medium text-emerald-50/95">
                       <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                       <span>
-                        <strong className="text-white">Folha de Pagamento & eSocial</strong> sem erros nem riscos trabalhistas
+                        <strong className="text-white">Folha, eSocial, IRPF & ITR</strong> em conformidade completa
                       </span>
                     </div>
                   </div>
@@ -793,10 +598,10 @@ export default function Hero({ settings, area, onBackToSelector, onSwitchArea }:
                 </div>
 
                 <a
-                  href="#contato"
+                  href="#controle-mei"
                   className="w-full bg-[#0d3d34] hover:bg-[#134e48] text-white py-3 rounded-2xl font-bold text-xs uppercase tracking-wider text-center transition-colors"
                 >
-                  Falar com a Equipe Contábil →
+                  Conhecer Plano Controle MEI →
                 </a>
               </div>
             </div>
@@ -806,19 +611,19 @@ export default function Hero({ settings, area, onBackToSelector, onSwitchArea }:
           <div className="bg-gradient-to-r from-[#0d3d34] via-[#114b3f] to-[#0d3d34] p-4 rounded-2xl border border-amber-400/25 flex flex-wrap items-center justify-around gap-4 text-xs font-bold text-emerald-50 shadow-lg">
             <div className="flex items-center gap-2">
               <span className="text-amber-400 text-base">★</span>
-              <span>
-                {isImobiliaria ? 'Corretores Credenciados CRECI' : 'Contadores Registrados no CRC'}
-              </span>
+              <span>{isImobiliaria ? 'Corretores Credenciados CRECI' : 'Contadores Registrados no CRC'}</span>
             </div>
             <div className="hidden sm:inline text-white/25">•</div>
             <div className="flex items-center gap-2">
               <span className="text-amber-400 text-base">✓</span>
-              <span>Atendimento em Belém e Região Metropolitana</span>
+              <span>Atendimento em Belém, Ananindeua e Todo o Pará</span>
             </div>
             <div className="hidden sm:inline text-white/25">•</div>
             <div className="flex items-center gap-2">
               <span className="text-amber-400 text-base">✆</span>
-              <span>WhatsApps Oficiais: {settings.phones[0]} / {settings.phones[1]}</span>
+              <span>
+                WhatsApp: {isImobiliaria ? `${settings.phones[0]} / ${settings.phones[1]}` : contab.accountingWhatsapp}
+              </span>
             </div>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Clock, ExternalLink, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { SiteArea, SiteSettings } from '../types';
+import { initialSettings } from '../data/initialData';
 
 interface ContactSectionProps {
   settings: SiteSettings;
@@ -24,13 +25,14 @@ const CONTABILIDADE_OPTIONS = [
   'Outros Assuntos',
 ];
 
-const ACCOUNTING_WHATSAPP = '(91) 98161-3863';
-const INSTAGRAM_URL = 'https://www.instagram.com/adrcontabilidadebel/';
-const FACEBOOK_URL = 'https://www.facebook.com/Contabilidadeadr?mibextid=ZbWKwL';
-
 export default function ContactSection({ settings, area }: ContactSectionProps) {
   const isImobiliaria = area === 'imobiliaria';
+  const contab = settings.contabilidadeContent ?? initialSettings.contabilidadeContent!;
   const subjectOptions = isImobiliaria ? IMOBILIARIA_OPTIONS : CONTABILIDADE_OPTIONS;
+
+  const accountingWhatsapp = contab.accountingWhatsapp || settings.phones[0];
+  const instagramUrl = contab.instagramUrl?.trim();
+  const facebookUrl = contab.facebookUrl?.trim();
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -43,13 +45,13 @@ export default function ContactSection({ settings, area }: ContactSectionProps) 
   }, [isImobiliaria]);
 
   const displayedPhones = isImobiliaria
-    ? settings.phones
-    : Array.from(new Set([...settings.phones, ACCOUNTING_WHATSAPP]));
+    ? settings.phones.filter(Boolean)
+    : Array.from(new Set([...settings.phones, accountingWhatsapp].filter(Boolean)));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !phone.trim() || !message.trim()) return;
-    const primaryPhone = (isImobiliaria ? settings.phones[0] : ACCOUNTING_WHATSAPP).replace(/\D/g, '');
+    const primaryPhone = (isImobiliaria ? settings.phones[0] : accountingWhatsapp).replace(/\D/g, '');
     const text = encodeURIComponent(
       `Olá! Meu nome é *${name.trim()}* (Tel: ${phone.trim()}). Assunto: ${serviceType}. Mensagem: ${message.trim()}`
     );
@@ -65,7 +67,7 @@ export default function ContactSection({ settings, area }: ContactSectionProps) 
     const clean = phoneNumber.replace(/\D/g, '');
     window.open(
       `https://wa.me/55${clean}?text=${encodeURIComponent(
-        `Olá, gostaria de atendimento com a equipe de ${isImobiliaria ? 'Imobiliária' : 'Contabilidade'} da Silva e Gomes.`
+        `Olá, gostaria de atendimento com a equipe de ${isImobiliaria ? 'Imobiliária' : 'Contabilidade'} da ${settings.companyName}.`
       )}`,
       '_blank'
     );
@@ -88,7 +90,6 @@ export default function ContactSection({ settings, area }: ContactSectionProps) 
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-          {/* Contact Info Card */}
           <div className="bg-[#0d3d34] text-white p-8 sm:p-10 rounded-3xl shadow-xl flex flex-col justify-between space-y-8 border border-emerald-800">
             <div className="space-y-5">
               <div>
@@ -115,7 +116,7 @@ export default function ContactSection({ settings, area }: ContactSectionProps) 
                       </div>
                       <div>
                         <p className="text-[11px] text-amber-200 font-medium">
-                          {p === ACCOUNTING_WHATSAPP ? 'WhatsApp Contábil' : `WhatsApp ${idx + 1}`}
+                          {!isImobiliaria && p === accountingWhatsapp ? 'WhatsApp Contábil' : `WhatsApp ${idx + 1}`}
                         </p>
                         <p className="text-sm sm:text-base font-extrabold text-white">{p}</p>
                       </div>
@@ -139,9 +140,9 @@ export default function ContactSection({ settings, area }: ContactSectionProps) 
                   <div>
                     <p className="text-xs text-emerald-200">Endereços de Atendimento</p>
                     <p className="text-sm font-semibold text-white">{settings.address}</p>
-                    {!isImobiliaria && (
+                    {!isImobiliaria && contab.ananindeuaAddress && (
                       <p className="text-xs text-emerald-200/80 mt-1">
-                        Unidade Ananindeua: Residencial Mont Sinai, Ananindeua - PA
+                        Unidade Ananindeua: {contab.ananindeuaAddress}
                       </p>
                     )}
                   </div>
@@ -155,37 +156,40 @@ export default function ContactSection({ settings, area }: ContactSectionProps) 
                   </div>
                 </div>
 
-                {!isImobiliaria && (
-                  <div className="grid grid-cols-2 gap-2.5 pt-1">
-                    <a
-                      href={INSTAGRAM_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="bg-white/10 hover:bg-amber-400 hover:text-[#0d3d34] border border-white/15 rounded-xl py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
-                    >
-                      <span>Instagram</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                    <a
-                      href={FACEBOOK_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="bg-white/10 hover:bg-amber-400 hover:text-[#0d3d34] border border-white/15 rounded-xl py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
-                    >
-                      <span>Facebook</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
+                {!isImobiliaria && (instagramUrl || facebookUrl) && (
+                  <div className={`grid gap-2.5 pt-1 ${instagramUrl && facebookUrl ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                    {instagramUrl && (
+                      <a
+                        href={instagramUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="bg-white/10 hover:bg-amber-400 hover:text-[#0d3d34] border border-white/15 rounded-xl py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                      >
+                        <span>Instagram</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                    {facebookUrl && (
+                      <a
+                        href={facebookUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="bg-white/10 hover:bg-amber-400 hover:text-[#0d3d34] border border-white/15 rounded-xl py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                      >
+                        <span>Facebook</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
                   </div>
                 )}
               </div>
             </div>
 
             <div className="pt-5 border-t border-emerald-800 text-xs text-emerald-200/80 text-center">
-              Silva e Gomes • {!isImobiliaria ? 'CNPJ: 17.937.283/0001-03 • ' : ''}Belém / Ananindeua - PA
+              {settings.companyName} • {!isImobiliaria && contab.cnpj ? `CNPJ: ${contab.cnpj} • ` : ''}Belém / Ananindeua - PA
             </div>
           </div>
 
-          {/* Contact Form */}
           <div className="lg:col-span-2 bg-white p-8 sm:p-10 rounded-3xl shadow-sm border border-emerald-950/10">
             <h3 className="font-['Playfair_Display'] text-2xl font-bold text-slate-900 mb-2">Envie uma Mensagem</h3>
             <p className="text-sm text-slate-600 mb-8">
@@ -217,7 +221,7 @@ export default function ContactSection({ settings, area }: ContactSectionProps) 
                   <input
                     type="tel"
                     required
-                    placeholder="Ex: (91) 98161-3863"
+                    placeholder={`Ex: ${accountingWhatsapp}`}
                     value={phone}
                     onChange={e => setPhone(e.target.value)}
                     className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0d3d34]/40"

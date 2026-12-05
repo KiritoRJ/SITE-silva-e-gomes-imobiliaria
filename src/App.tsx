@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Property, ServiceItem, SiteArea, SiteSettings } from './types';
-import { getStoredProperties, saveProperties, getStoredServices, saveServices, getStoredSettings, saveSettings } from './utils/storage';
+import { getStoredProperties, saveProperties, getStoredServices, saveServices, getStoredSettings, saveSettings, normalizeSettings } from './utils/storage';
 import { cloudAdminLogout, fetchCloudSiteData, saveCloudSiteData } from './utils/cloudSync';
 import AreaSelector from './components/AreaSelector';
 import Navbar from './components/Navbar';
@@ -52,8 +52,9 @@ export default function App() {
         saveServices(cloud.services);
       }
       if (cloud.settings) {
-        setSettings(cloud.settings);
-        saveSettings(cloud.settings);
+        const merged = normalizeSettings(cloud.settings);
+        setSettings(merged);
+        saveSettings(merged);
       }
     });
 
@@ -96,7 +97,7 @@ export default function App() {
     if (result.ok) {
       setCloudSyncNotice({
         type: 'success',
-        text: 'Alterações salvas na nuvem! Todos os visitantes já veem os dados atualizados.',
+        text: 'Alterações salvas na Vercel! Todos os visitantes já veem os dados atualizados.',
       });
       return true;
     } else {
@@ -121,9 +122,10 @@ export default function App() {
   };
 
   const handleUpdateSettings = (newSetts: SiteSettings) => {
-    setSettings(newSetts);
-    saveSettings(newSetts);
-    void syncToCloud({ settings: newSetts });
+    const normalized = normalizeSettings(newSetts);
+    setSettings(normalized);
+    saveSettings(normalized);
+    void syncToCloud({ settings: normalized });
   };
 
   const handleImportAllData = async (data: {
@@ -253,8 +255,8 @@ export default function App() {
         </>
       )}
 
-      {/* Floating WhatsApp */}
-      <WhatsAppFloating phone={settings.phones[0]} />
+      {/* Floating WhatsApp (inside selected area so gateway cards stay clean) */}
+      {selectedArea !== null && <WhatsAppFloating phone={settings.phones[0]} />}
 
       {/* Property Details Modal */}
       <PropertyModal

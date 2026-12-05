@@ -13,49 +13,21 @@ import {
   Users,
 } from 'lucide-react';
 import { SiteArea, SiteSettings } from '../types';
+import { initialSettings } from '../data/initialData';
 
 interface AboutSectionProps {
   settings: SiteSettings;
   area: SiteArea;
 }
 
-const ACCOUNTING_PILLARS = [
-  {
-    title: 'Maior Controle',
-    desc: 'Monitoramento constante das finanças para uma gestão mais eficiente.',
-  },
-  {
-    title: 'Melhor Planejamento',
-    desc: 'Estratégias personalizadas para otimizar recursos e maximizar resultados.',
-  },
-  {
-    title: 'Regulamentação Completa',
-    desc: 'Conformidade total com os órgãos governamentais e obrigações no prazo.',
-  },
-  {
-    title: 'Atendimento Dedicado',
-    desc: 'Equipe sempre disponível para esclarecer dúvidas e oferecer suporte direto.',
-  },
-];
-
-const WHY_CHOOSE_US = [
-  { title: 'Economia', desc: 'Soluções contábeis eficientes abaixo do custo da concorrência.' },
-  { title: 'Humanização', desc: 'Relacionamento próximo e de confiança entendendo cada cliente.' },
-  { title: 'Redução Tributária', desc: 'Máxima economia legal nas taxas e impostos para investir no crescimento.' },
-  { title: 'Expertise Fiscal', desc: 'Mais de 12 anos de vivência prática e profundo domínio das leis fiscais.' },
-  { title: '100% Paraense', desc: 'Atendimento em Belém, Ananindeua e todo o Pará com domínio tributário local.' },
-  { title: 'Tudo em um Só Lugar', desc: 'Serviços completos para Pessoa Física e Pessoa Jurídica.' },
-];
-
-const SUPPORT_TEAM = [
-  { name: 'Fernando', role: 'Assistente Contábil' },
-  { name: 'Suany', role: 'Assistente Contábil' },
-  { name: 'Beatriz', role: 'Estagiária em Ciências Contábeis' },
-  { name: 'Denis Beckman', role: 'Redes Sociais & Front-end' },
-];
-
 export default function AboutSection({ settings, area }: AboutSectionProps) {
   const isImobiliaria = area === 'imobiliaria';
+  const imob = settings.imobiliariaContent ?? initialSettings.imobiliariaContent!;
+  const contab = settings.contabilidadeContent ?? initialSettings.contabilidadeContent!;
+
+  const crcBadgeText = contab.founders.length
+    ? contab.founders.map(f => f.crc).filter(Boolean).join(' • ')
+    : 'CRC PA-021739/O • CRC PA-022965/O';
 
   return (
     <section id="sobre" className="py-20 sm:py-24 bg-[#f8faf8] relative overflow-hidden border-t border-b border-emerald-950/5">
@@ -70,9 +42,7 @@ export default function AboutSection({ settings, area }: AboutSectionProps) {
             </div>
 
             <h2 className="font-['Playfair_Display'] text-3xl sm:text-4xl lg:text-5xl font-bold text-[#0d3d34] tracking-tight leading-tight">
-              {isImobiliaria
-                ? 'Segurança Jurídica e Visão Estratégica em Cada Imóvel'
-                : 'Desde 2012 Cuidando de Empresas e Pessoas com Precisão Fiscal'}
+              {isImobiliaria ? imob.aboutHeading : contab.aboutHeading}
             </h2>
 
             <p className="text-slate-600 text-base sm:text-lg leading-relaxed">{settings.aboutText}</p>
@@ -101,7 +71,7 @@ export default function AboutSection({ settings, area }: AboutSectionProps) {
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                {ACCOUNTING_PILLARS.map((pillar, idx) => (
+                {contab.pillars.map((pillar, idx) => (
                   <div
                     key={idx}
                     className="bg-white p-5 rounded-2xl border border-emerald-900/10 shadow-xs hover:shadow-md transition-shadow"
@@ -120,18 +90,17 @@ export default function AboutSection({ settings, area }: AboutSectionProps) {
               <span>•</span>
               <span className="flex items-center gap-1.5">
                 <CheckCircle className="w-4 h-4 text-emerald-600" />
-                {isImobiliaria ? 'Corretores Registrados no CRECI' : 'CRC PA-021739/O & PA-022965/O'}
+                {isImobiliaria ? imob.creciBadge : crcBadgeText}
               </span>
             </div>
           </div>
 
-          {/* Area-Specific Visual Showcase */}
           {isImobiliaria ? (
             <div className="relative">
               <div className="relative z-10 rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-slate-900 aspect-[4/3]">
                 <img
-                  src="/src/assets/images/hero_luxury_home_1796424338407.jpg"
-                  alt="Silva e Gomes Imóveis"
+                  src={imob.heroSlides[0]?.image || '/src/assets/images/hero_luxury_home_1796424338407.jpg'}
+                  alt={`${settings.companyName} Imóveis`}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
@@ -165,9 +134,7 @@ export default function AboutSection({ settings, area }: AboutSectionProps) {
                   </div>
                 </div>
 
-                <p className="text-sm text-emerald-50/95 leading-relaxed">
-                  Proporcionar serviços contábeis de excelência, ajudando empresas e pessoas físicas a alcançarem seus objetivos financeiros com transparência, eficiência e segurança.
-                </p>
+                <p className="text-sm text-emerald-50/95 leading-relaxed">{contab.missionText}</p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="bg-white/10 border border-white/15 rounded-2xl p-4">
@@ -177,7 +144,7 @@ export default function AboutSection({ settings, area }: AboutSectionProps) {
                   </div>
                   <div className="bg-white/10 border border-white/15 rounded-2xl p-4">
                     <span className="text-[11px] font-bold uppercase text-amber-300 block">CNPJ Regular</span>
-                    <p className="text-sm font-bold text-white mt-1">17.937.283/0001-03</p>
+                    <p className="text-sm font-bold text-white mt-1">{contab.cnpj}</p>
                     <p className="text-xs text-emerald-100/80 mt-1">Atendimento estruturado e digital em todo o estado.</p>
                   </div>
                 </div>
@@ -185,7 +152,8 @@ export default function AboutSection({ settings, area }: AboutSectionProps) {
                 <div className="bg-black/20 border border-white/10 rounded-2xl p-4 flex items-center gap-3">
                   <MapPin className="w-5 h-5 text-amber-400 shrink-0" />
                   <p className="text-xs text-emerald-50/95 leading-relaxed">
-                    Base de atendimento em Belém ({settings.address}) e Residencial Mont Sinai (Ananindeua - PA).
+                    Base de atendimento em Belém ({settings.address})
+                    {contab.ananindeuaAddress ? ` e ${contab.ananindeuaAddress}` : ''}.
                   </p>
                 </div>
               </div>
@@ -193,10 +161,8 @@ export default function AboutSection({ settings, area }: AboutSectionProps) {
           )}
         </div>
 
-        {/* Accounting Extra Blocks: Why Choose Us + Founding Partners & Team */}
         {!isImobiliaria && (
           <div className="space-y-12 pt-4">
-            {/* 6 Reasons Grid */}
             <div className="bg-white rounded-3xl p-7 sm:p-10 border border-emerald-950/10 shadow-xs space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -214,7 +180,7 @@ export default function AboutSection({ settings, area }: AboutSectionProps) {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {WHY_CHOOSE_US.map((item, idx) => (
+                {contab.whyChooseUs.map((item, idx) => (
                   <div key={idx} className="bg-[#fafaf9] border border-emerald-950/10 rounded-2xl p-5 space-y-1.5">
                     <div className="flex items-center gap-2 text-sm font-bold text-[#0d3d34]">
                       <HeartHandshake className="w-4 h-4 text-amber-600 shrink-0" />
@@ -226,7 +192,6 @@ export default function AboutSection({ settings, area }: AboutSectionProps) {
               </div>
             </div>
 
-            {/* Conheça Nossa Equipe */}
             <div className="space-y-6">
               <div className="text-center max-w-2xl mx-auto space-y-2">
                 <span className="text-xs font-bold uppercase tracking-widest text-amber-700 block">
@@ -241,70 +206,55 @@ export default function AboutSection({ settings, area }: AboutSectionProps) {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Adriana Silva */}
-                <div className="bg-white rounded-3xl p-7 border border-emerald-950/12 shadow-sm flex flex-col justify-between space-y-4">
-                  <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <h4 className="font-['Playfair_Display'] text-2xl font-bold text-[#0d3d34]">Adriana Silva</h4>
-                        <p className="text-xs font-extrabold uppercase tracking-wider text-amber-700 mt-0.5">
-                          Contadora • CRC PA-021739/O
-                        </p>
+                {contab.founders.map((founder, idx) => (
+                  <div
+                    key={idx}
+                    className="bg-white rounded-3xl p-7 border border-emerald-950/12 shadow-sm flex flex-col justify-between space-y-4"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h4 className="font-['Playfair_Display'] text-2xl font-bold text-[#0d3d34]">{founder.name}</h4>
+                          <p className="text-xs font-extrabold uppercase tracking-wider text-amber-700 mt-0.5">
+                            {founder.roleTitle} {founder.crc ? `• ${founder.crc}` : ''}
+                          </p>
+                        </div>
+                        <div
+                          className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${
+                            idx % 2 === 0
+                              ? 'bg-emerald-50 border-emerald-100 text-[#0d3d34]'
+                              : 'bg-amber-50 border-amber-200 text-amber-700'
+                          }`}
+                        >
+                          {idx % 2 === 0 ? <Calculator className="w-5 h-5" /> : <FileSpreadsheet className="w-5 h-5" />}
+                        </div>
                       </div>
-                      <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
-                        <Calculator className="w-5 h-5 text-[#0d3d34]" />
-                      </div>
+                      <p className="text-sm text-slate-600 leading-relaxed">{founder.bio}</p>
                     </div>
-                    <p className="text-sm text-slate-600 leading-relaxed">
-                      Contadora fundadora do escritório e responsável pelos departamentos Pessoal (DP), Fiscal e Societário.
-                    </p>
-                  </div>
-                  <div className="pt-3 border-t border-slate-100 flex items-center gap-2 text-xs font-semibold text-slate-700">
-                    <GraduationCap className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span>Graduada em Ciências Contábeis • Pós-graduada em Gestão de Tributos</span>
-                  </div>
-                </div>
-
-                {/* Luiz Carlos Gomes */}
-                <div className="bg-white rounded-3xl p-7 border border-emerald-950/12 shadow-sm flex flex-col justify-between space-y-4">
-                  <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <h4 className="font-['Playfair_Display'] text-2xl font-bold text-[#0d3d34]">Luiz Carlos Gomes</h4>
-                        <p className="text-xs font-extrabold uppercase tracking-wider text-amber-700 mt-0.5">
-                          Contador • CRC PA-022965/O
-                        </p>
-                      </div>
-                      <div className="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
-                        <FileSpreadsheet className="w-5 h-5 text-amber-700" />
-                      </div>
+                    <div className="pt-3 border-t border-slate-100 flex items-center gap-2 text-xs font-semibold text-slate-700">
+                      <GraduationCap className="w-4 h-4 text-amber-600 shrink-0" />
+                      <span>{founder.credentials}</span>
                     </div>
-                    <p className="text-sm text-slate-600 leading-relaxed">
-                      Contador e Administrador, responsável pela administração geral e planejamento estratégico do escritório.
-                    </p>
                   </div>
-                  <div className="pt-3 border-t border-slate-100 flex items-center gap-2 text-xs font-semibold text-slate-700">
-                    <GraduationCap className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span>Graduado em Ciências Contábeis e Administração • Pós-graduado em Gestão de Tributos</span>
-                  </div>
-                </div>
+                ))}
               </div>
 
-              {/* Support Team Strip */}
-              <div className="bg-white rounded-2xl p-5 sm:p-6 border border-emerald-950/10">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0d3d34] mb-4">
-                  <Users className="w-4 h-4 text-amber-600" />
-                  <span>Equipe de Atendimento & Suporte Contábil</span>
+              {contab.supportTeam.length > 0 && (
+                <div className="bg-white rounded-2xl p-5 sm:p-6 border border-emerald-950/10">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0d3d34] mb-4">
+                    <Users className="w-4 h-4 text-amber-600" />
+                    <span>Equipe de Atendimento & Suporte Contábil</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    {contab.supportTeam.map((member, idx) => (
+                      <div key={idx} className="bg-[#fafaf9] border border-emerald-950/10 rounded-xl p-3.5">
+                        <p className="text-sm font-bold text-[#0d3d34]">{member.name}</p>
+                        <p className="text-xs text-slate-600 mt-0.5">{member.role}</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                  {SUPPORT_TEAM.map((member, idx) => (
-                    <div key={idx} className="bg-[#fafaf9] border border-emerald-950/10 rounded-xl p-3.5">
-                      <p className="text-sm font-bold text-[#0d3d34]">{member.name}</p>
-                      <p className="text-xs text-slate-600 mt-0.5">{member.role}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              )}
             </div>
           </div>
         )}
