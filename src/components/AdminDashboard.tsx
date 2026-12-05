@@ -2,10 +2,11 @@ import { useState, useRef } from 'react';
 import { 
   X, Building2, Calculator, Settings as SettingsIcon, Lock, Download, Upload, 
   Plus, Trash2, Edit2, Save, CheckCircle2, UploadCloud, Copy, Check, Star, 
-  ArrowUp, ArrowDown, Image as ImageIcon, Loader2, Sparkles, AlertCircle 
+  ArrowUp, ArrowDown, Image as ImageIcon, Loader2, Sparkles, AlertCircle, Cloud 
 } from 'lucide-react';
 import { Property, ServiceItem, SiteSettings } from '../types';
 import { changeAdminPassword, exportAllDataJson, importAllDataJson } from '../utils/storage';
+import { cloudAdminChangePassword } from '../utils/cloudSync';
 import { compressImageFile } from '../utils/imageCompressor';
 
 interface AdminDashboardProps {
@@ -14,9 +15,17 @@ interface AdminDashboardProps {
   properties: Property[];
   services: ServiceItem[];
   settings: SiteSettings;
+  cloudEnabled?: boolean;
+  adminToken?: string | null;
+  cloudSyncNotice?: { type: 'success' | 'error'; text: string } | null;
   onUpdateProperties: (props: Property[]) => void;
   onUpdateServices: (servs: ServiceItem[]) => void;
   onUpdateSettings: (setts: SiteSettings) => void;
+  onImportAllData?: (data: {
+    properties?: Property[];
+    services?: ServiceItem[];
+    settings?: SiteSettings;
+  }) => Promise<boolean>;
 }
 
 export default function AdminDashboard({
@@ -25,9 +34,13 @@ export default function AdminDashboard({
   properties,
   services,
   settings,
+  cloudEnabled = false,
+  adminToken = null,
+  cloudSyncNotice = null,
   onUpdateProperties,
   onUpdateServices,
-  onUpdateSettings
+  onUpdateSettings,
+  onImportAllData
 }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState<'properties' | 'services' | 'settings' | 'security' | 'backup'>('properties');
   
@@ -49,6 +62,7 @@ export default function AdminDashboard({
 
   // Settings State
   const [currentSettings, setCurrentSettings] = useState<SiteSettings>(settings);
+  const [settingsMessage, setSettingsMessage] = useState<string | null>(null);
 
   // Password State
   const [newPassword, setNewPassword] = useState('');
@@ -257,11 +271,12 @@ export default function AdminDashboard({
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
     onUpdateSettings(currentSettings);
-    alert('Configurações salvas com sucesso!');
+    setSettingsMessage('Configurações salvas com sucesso!');
+    setTimeout(() => setSettingsMessage(null), 4000);
   };
 
   // Password Handler
-  const handleChangePassword = (e: React.FormEvent) => {
+  const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newPassword.length < 4) {
       setPassMessage('A senha deve ter pelo menos 4 caracteres.');
@@ -271,6 +286,19 @@ export default function AdminDashboard({
       setPassMessage('As senhas não coincidem.');
       return;
     }
+
+    if (cloudEnabled && adminToken) {
+      const res = await cloudAdminChangePassword(adminToken, newPassword);
+      if (res.ok) {
+        setPassMessage('Senha alterada com sucesso no servidor!');
+        setNewPassword('');
+        setConfirmPassword('');
+      } else {
+        setPassMessage(res.error || 'Erro ao alterar senha no servidor.');
+      }
+      return;
+    }
+
     changeAdminPassword(newPassword);
     setPassMessage('Senha alterada com sucesso!');
     setNewPassword('');
@@ -283,12 +311,30 @@ export default function AdminDashboard({
     setJsonText(json);
   };
 
-  const handleImport = () => {
-    const success = importAllDataJson(jsonText);
-    if (success) {
-      setBackupMessage('Dados importados com sucesso! Atualizando aplicação...');
-      setTimeout(() => window.location.reload(), 1000);
-    } else {
+  const handleImport = async () => {
+    try {
+      const parsed = JSON.parse(jsonText) as {
+        properties?: Property[];
+        services?: ServiceItem[];
+        settings?: SiteSettings;
+      };
+      if (cloudEnabled && onImportAllData) {
+        const synced = await onImportAllData(parsed);
+        setBackupMessage(
+          synced
+            ? 'Dados importados e salvos na nuvem com sucesso!'
+            : 'Dados aplicados localmente, mas houve falha ao enviar para a nuvem.'
+        );
+        return;
+      }
+      const success = importAllDataJson(jsonText);
+      if (success) {
+        setBackupMessage('Dados importados com sucesso! Atualizando aplicação...');
+        setTimeout(() => window.location.reload(), 1000);
+      } else {
+        setBackupMessage('Erro ao importar JSON. Verifique o formato do texto colado.');
+      }
+    } catch {
       setBackupMessage('Erro ao importar JSON. Verifique o formato do texto colado.');
     }
   };
@@ -304,8 +350,19 @@ export default function AdminDashboard({
               SG
             </div>
             <div>
-              <h2 className="font-['Playfair_Display'] text-lg font-bold text-white">Painel Administrativo Silva & Gomes</h2>
-              <p className="text-xs text-amber-200/90 font-medium">Gestão de Imóveis, Fotos Leves em Código e Serviços</p>
+              <h2 className="font-['Playfair_Display'] text-lg font-bold text-white flex items-center gap-2">
+                <span>Painel Administrativo Silva & Gomes</span>
+                {cloudEnabled && (
+                  <span className="inline-flex items-center gap-1 bg-emerald-400/20 text-emerald-200 border border-emerald-300/30 px-2 py-0.5 rounded-full text-[10px] font-sans font-bold uppercase tracking-wider">
+                    <Cloud className="w-3 h-3" /> Nuvem Ativa
+                  </span>
+                )}
+              </h2>
+              <p className="text-xs text-amber-200/90 font-medium">
+                {cloudEnabled
+                  ? 'Alterações salvas automaticamente na nuvem para todos os visitantes do site'
+                  : 'Gestão de Imóveis, Fotos Leves em Código e Serviços (Modo Local)'}
+              </p>
             </div>
           </div>
           <button
@@ -352,6 +409,22 @@ export default function AdminDashboard({
 
         {/* Content Body */}
         <div className="p-6 sm:p-8 flex-1 overflow-y-auto">
+          {cloudSyncNotice && (
+            <div
+              className={`mb-6 p-3.5 rounded-2xl text-xs font-semibold flex items-center gap-2 border ${
+                cloudSyncNotice.type === 'success'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  : 'bg-red-50 border-red-200 text-red-800'
+              }`}
+            >
+              {cloudSyncNotice.type === 'success' ? (
+                <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+              )}
+              <span>{cloudSyncNotice.text}</span>
+            </div>
+          )}
           
           {/* TAB 1: PROPERTIES (CATALOG & PHOTO UPLOAD) */}
           {activeTab === 'properties' && (
@@ -977,6 +1050,12 @@ export default function AdminDashboard({
                 <h3 className="font-['Playfair_Display'] text-xl font-bold text-slate-900">Configurações Gerais do Site</h3>
                 <p className="text-xs text-slate-500">Altere telefones de WhatsApp, endereço, e-mail e textos principais.</p>
               </div>
+
+              {settingsMessage && (
+                <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl text-xs font-semibold flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" /> {settingsMessage}
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Título Hero</label>
