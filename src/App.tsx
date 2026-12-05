@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Property, ServiceItem, SiteSettings } from './types';
+import { Property, ServiceItem, SiteArea, SiteSettings } from './types';
 import { getStoredProperties, saveProperties, getStoredServices, saveServices, getStoredSettings, saveSettings } from './utils/storage';
 import { cloudAdminLogout, fetchCloudSiteData, saveCloudSiteData } from './utils/cloudSync';
+import AreaSelector from './components/AreaSelector';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import PropertyList from './components/PropertyList';
@@ -15,6 +16,7 @@ import AdminModal from './components/AdminModal';
 import AdminDashboard from './components/AdminDashboard';
 
 export default function App() {
+  const [selectedArea, setSelectedArea] = useState<SiteArea | null>(null);
   const [properties, setProperties] = useState<Property[]>([]);
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [settings, setSettings] = useState<SiteSettings>(getStoredSettings());
@@ -59,6 +61,34 @@ export default function App() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      const stateArea = event.state?.sgArea as SiteArea | null | undefined;
+      if (stateArea === 'imobiliaria' || stateArea === 'contabilidade') {
+        setSelectedArea(stateArea);
+      } else if (stateArea === null || !window.location.hash) {
+        setSelectedArea(null);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const handleSelectArea = (area: SiteArea) => {
+    setSelectedArea(area);
+    setSelectedProperty(null);
+    window.history.pushState({ sgArea: area }, '', window.location.pathname);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleBackToSelector = () => {
+    setSelectedArea(null);
+    setSelectedProperty(null);
+    window.history.pushState({ sgArea: null }, '', window.location.pathname);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const syncToCloud = async (payload: { properties?: Property[]; services?: ServiceItem[]; settings?: SiteSettings }) => {
     if (!cloudEnabled || !adminToken) return true;
@@ -150,53 +180,78 @@ export default function App() {
     setCloudSyncNotice(null);
   };
 
+  const realEstateServicesCount = services.filter(s => s.category === 'imobiliaria').length;
+  const accountingServicesCount = services.filter(s => s.category === 'contabilidade').length;
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-['Plus_Jakarta_Sans'] overflow-x-clip">
-      {/* Navbar */}
-      <Navbar
-        settings={settings}
-        isAdmin={isAdmin}
-        onOpenAdmin={handleOpenAdminClick}
-        onLogoutAdmin={handleLogoutAdmin}
-      />
+      {selectedArea === null ? (
+        <AreaSelector
+          settings={settings}
+          propertiesCount={properties.length}
+          realEstateServicesCount={realEstateServicesCount}
+          accountingServicesCount={accountingServicesCount}
+          isAdmin={isAdmin}
+          onSelectArea={handleSelectArea}
+          onOpenAdmin={handleOpenAdminClick}
+          onLogoutAdmin={handleLogoutAdmin}
+        />
+      ) : (
+        <>
+          <Navbar
+            settings={settings}
+            activeArea={selectedArea}
+            isAdmin={isAdmin}
+            onOpenAdmin={handleOpenAdminClick}
+            onLogoutAdmin={handleLogoutAdmin}
+            onBackToSelector={handleBackToSelector}
+            onSelectArea={handleSelectArea}
+          />
 
-      {/* Hero Section */}
-      <Hero
-        settings={settings}
-        onSearchFilter={handleSearchFilter}
-      />
+          <Hero
+            settings={settings}
+            area={selectedArea}
+            onBackToSelector={handleBackToSelector}
+            onSwitchArea={handleSelectArea}
+            onSearchFilter={handleSearchFilter}
+          />
 
-      {/* Properties List */}
-      <PropertyList
-        properties={properties}
-        settings={settings}
-        onSelectProperty={(prop) => setSelectedProperty(prop)}
-        initialTypeFilter={typeFilter}
-        initialStatusFilter={statusFilter}
-      />
+          {selectedArea === 'imobiliaria' && (
+            <PropertyList
+              properties={properties}
+              settings={settings}
+              onSelectProperty={(prop) => setSelectedProperty(prop)}
+              initialTypeFilter={typeFilter}
+              initialStatusFilter={statusFilter}
+            />
+          )}
 
-      {/* Services Section (Imobiliária & Contabilidade) */}
-      <ServicesSection
-        services={services}
-        settings={settings}
-      />
+          <ServicesSection
+            services={services}
+            settings={settings}
+            area={selectedArea}
+          />
 
-      {/* About Section */}
-      <AboutSection
-        settings={settings}
-      />
+          <AboutSection
+            settings={settings}
+            area={selectedArea}
+          />
 
-      {/* Contact Section */}
-      <ContactSection
-        settings={settings}
-      />
+          <ContactSection
+            settings={settings}
+            area={selectedArea}
+          />
 
-      {/* Footer */}
-      <Footer
-        settings={settings}
-        onOpenAdmin={handleOpenAdminClick}
-        isAdmin={isAdmin}
-      />
+          <Footer
+            settings={settings}
+            area={selectedArea}
+            onOpenAdmin={handleOpenAdminClick}
+            isAdmin={isAdmin}
+            onBackToSelector={handleBackToSelector}
+            onSwitchArea={handleSelectArea}
+          />
+        </>
+      )}
 
       {/* Floating WhatsApp */}
       <WhatsAppFloating phone={settings.phones[0]} />

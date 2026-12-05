@@ -39,3 +39,6 @@ export interface AdminAuthState {
   isAuthenticated: boolean;
   username: string;
 }
+
+export type SiteArea = 'imobiliaria' | 'contabilidade';
+

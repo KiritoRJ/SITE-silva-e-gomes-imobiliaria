@@ -6,7 +6,7 @@ export const initialSettings: SiteSettings = {
   phones: ['(91) 98023-5816', '(91) 98143-4880'],
   email: 'contato@silvaegomesnegocios.com.br',
   address: 'Av. Almirante Wandenkolk, 1200 - Umarizal, Belém - PA',
-  aboutText: 'A Silva e Gomes é referência em Belém por unir duas expertises fundamentais para o seu patrimônio e negócios: Soluções Imobiliárias completas com segurança jurídica e Assessoria Contábil de alta performance. Cuidamos do seu crescimento do início ao sucesso.',
+  aboutText: 'Desde 2012, unimos tradição paraense, precisão técnica e atendimento humanizado em Belém e Ananindeua. Sob a liderança dos contadores Adriana Silva (CRC PA-021739/O) e Luiz Carlos Gomes (CRC PA-022965/O), a Silva e Gomes oferece Soluções Imobiliárias com blindagem jurídica e Assessoria Contábil completa para empresas e pessoas físicas.',
   heroTitle: 'Seu Patrimônio e sua Empresa em Boas Mãos',
   heroSubtitle: 'Encontre o imóvel ideal com segurança e potencialize seu negócio com nossa contabilidade consultiva.',
   logoUrl: '/assets/aistudio/WhatsApp_Image_2026-12-04_at_19.23.01_d9df0e82.jpeg',
@@ -154,25 +154,41 @@ export const initialServices: ServiceItem[] = [
   {
     id: 'serv-4',
     category: 'contabilidade',
-    title: 'Abertura e Regularização de Empresas',
-    description: 'Constituição ágil de CNPJ, escolha do melhor regime tributário (Simples Nacional, Lucro Presumido) e alvarás.',
+    title: 'Abertura e Regularização de CNPJ',
+    description: 'Constituição ágil de empresas do MEI ao grande porte, escolha do regime tributário mais econômico e conformidade legal completa.',
     iconName: 'Building2',
-    features: ['Planejamento societário', 'Redução legal de impostos', 'Registro rápido']
+    features: ['Planejamento societário e fiscal', 'Redução legal de impostos', 'Emissão de alvarás e registros']
   },
   {
     id: 'serv-5',
     category: 'contabilidade',
-    title: 'Contabilidade Consultiva e Fiscal',
-    description: 'Escrituração contábil e fiscal completa, apuração de tributos e balanços gerenciais para tomada de decisões.',
+    title: 'Contabilidade para Empresas (PJ)',
+    description: 'Emissão de notas fiscais de mercadoria ou serviço, guias de tributos, escrituração de livros fiscais, declarações e demonstrações contábeis.',
     iconName: 'Calculator',
-    features: ['Balanço e DRE', 'Apuração de tributos', 'Assessoria contínua']
+    features: ['Emissão de NF e guias tributárias', 'Livros fiscais e declarações', 'Balanço, DRE e relatórios']
   },
   {
     id: 'serv-6',
     category: 'contabilidade',
-    title: 'Folha de Pagamento e DP',
-    description: 'Gestão completa de colaboradores, emissão de holerites, férias, 13º salário e cumprimento de todas as obrigações trabalhistas (eSocial).',
+    title: 'Folha de Pagamento, DP e eSocial',
+    description: 'Processamento de folha de pagamento, contracheques, admissões, férias, 13º salário e cumprimento rigoroso das obrigações trabalhistas.',
     iconName: 'Users',
-    features: ['eSocial atualizado', 'Cálculos trabalhistas precisos', 'Atendimento humanizado']
+    features: ['eSocial sempre atualizado', 'Folha e contracheques precisos', 'Atendimento humanizado']
+  },
+  {
+    id: 'serv-7',
+    category: 'contabilidade',
+    title: 'Contabilidade para Pessoa Física',
+    description: 'Declaração e retificação de IRPF, INSS, herança e doação, ganho de capital, regularização de CPF, DARF de aluguéis e ITR rural.',
+    iconName: 'FileText',
+    features: ['IRPF, CPF e débitos Receita Federal', 'DARF de aluguel e ganho de capital', 'Herança, INSS, Livro Caixa e ITR']
+  },
+  {
+    id: 'serv-8',
+    category: 'contabilidade',
+    title: 'Plano Controle MEI',
+    description: 'Muito além do seu CNPJ: emissão mensal de DAS com lembretes, notas fiscais, DASN anual, consulta de débitos e IRPF do titular.',
+    iconName: 'Calculator',
+    features: ['50% OFF nos 3 primeiros meses (R$ 125)', 'DAS mensal, NF e Declaração Anual', 'Consultoria financeira e IRPF incluso']
   }
 ];
