@@ -61,37 +61,38 @@ export default function PropertyList({
         </div>
 
         {/* Filters and Search Bar */}
-        <div className="bg-white p-6 rounded-3xl shadow-sm border border-emerald-950/10 mb-10 space-y-4">
-          <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
+        <div className="relative overflow-hidden bg-gradient-to-r from-[#0d3d34] via-[#114b3f] to-[#0d3d34] p-6 rounded-3xl shadow-xl border border-amber-400/25 mb-10 space-y-4">
+          <div className="absolute -top-16 -right-16 w-64 h-64 bg-amber-400/10 rounded-full blur-2xl pointer-events-none" />
+          <div className="relative z-10 flex flex-col lg:flex-row gap-4 items-center justify-between">
             {/* Search Input */}
             <div className="relative w-full lg:w-96">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-300 w-5 h-5" />
               <input
                 type="text"
                 placeholder="Buscar por código (ex: SG-101), bairro, título..."
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
-                className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0d3d34]/40"
+                className="w-full pl-11 pr-4 py-3 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl text-sm text-white placeholder:text-emerald-200/70 focus:outline-none focus:ring-2 focus:ring-amber-400/60 focus:border-amber-400/50 transition-all"
               />
             </div>
 
             {/* Status Filter (Venda / Aluguel) */}
-            <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl w-full sm:w-auto overflow-x-auto">
+            <div className="flex items-center gap-1.5 bg-black/25 border border-white/10 p-1 rounded-2xl w-full sm:w-auto overflow-x-auto">
               <button
                 onClick={() => setSelectedStatus('all')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${selectedStatus === 'all' ? 'bg-white text-[#0d3d34] shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${selectedStatus === 'all' ? 'bg-amber-500 text-[#0d3d34] shadow-md' : 'text-emerald-100 hover:text-white hover:bg-white/10'}`}
               >
                 Todos
               </button>
               <button
                 onClick={() => setSelectedStatus('Venda')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${selectedStatus === 'Venda' ? 'bg-[#0d3d34] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${selectedStatus === 'Venda' ? 'bg-amber-500 text-[#0d3d34] shadow-md' : 'text-emerald-100 hover:text-white hover:bg-white/10'}`}
               >
                 Para Venda
               </button>
               <button
                 onClick={() => setSelectedStatus('Aluguel')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${selectedStatus === 'Aluguel' ? 'bg-[#0d3d34] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${selectedStatus === 'Aluguel' ? 'bg-amber-500 text-[#0d3d34] shadow-md' : 'text-emerald-100 hover:text-white hover:bg-white/10'}`}
               >
                 Para Aluguel
               </button>
@@ -99,13 +100,13 @@ export default function PropertyList({
           </div>
 
           {/* Type Filters */}
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-            <span className="text-xs font-bold text-slate-500 uppercase mr-2">Tipo:</span>
+          <div className="relative z-10 flex flex-wrap items-center gap-2 pt-3 border-t border-white/15">
+            <span className="text-xs font-bold text-amber-300/90 uppercase tracking-wider mr-2">Tipo:</span>
             {['all', 'Casa', 'Apartamento', 'Comercial', 'Terreno'].map(type => (
               <button
                 key={type}
                 onClick={() => setSelectedType(type)}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${selectedType === type ? 'bg-[#0d3d34] text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${selectedType === type ? 'bg-amber-500 text-[#0d3d34] font-bold shadow-md' : 'bg-white/10 text-emerald-100 hover:bg-white/20 border border-white/10'}`}
               >
                 {type === 'all' ? 'Todos os Tipos' : type}
               </button>
@@ -132,94 +133,95 @@ export default function PropertyList({
               <div
                 key={property.id}
                 onClick={() => onSelectProperty(property)}
-                className="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-300 border border-emerald-950/10 flex flex-col group cursor-pointer"
+                className="bg-[#0d3d34] md:bg-white rounded-3xl overflow-hidden shadow-lg md:shadow-sm hover:shadow-2xl transition-all duration-300 border border-amber-400/25 hover:border-amber-400/55 md:border-emerald-950/10 md:hover:border-emerald-700/30 flex flex-col group cursor-pointer"
               >
                 {/* Image & Badges */}
-                <div className="relative h-68 overflow-hidden bg-slate-900">
+                <div className="relative h-68 overflow-hidden bg-[#082b24] md:bg-slate-900">
                   <img
                     src={property.imageUrls[0]}
                     alt={property.title}
                     className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0d3d34] via-[#0d3d34]/25 md:from-[#0d3d34]/80 md:via-transparent to-transparent" />
                   
                   <div className="absolute top-4 left-4 flex gap-2">
-                    <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase shadow-sm ${property.status === 'Venda' ? 'bg-[#0d3d34] text-amber-300 border border-amber-400/30' : 'bg-blue-700 text-white'}`}>
+                    <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase shadow-sm ${property.status === 'Venda' ? 'bg-[#0d3d34]/95 text-amber-300 border border-amber-400/40 backdrop-blur-sm' : 'bg-amber-500 text-[#0d3d34] font-extrabold'}`}>
                       {property.status}
                     </span>
-                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-black/60 text-white backdrop-blur-sm">
+                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-black/55 text-white border border-white/15 backdrop-blur-sm">
                       {property.type}
                     </span>
                   </div>
 
-                  <div className="absolute top-4 right-4 bg-white/90 text-[#0d3d34] font-mono font-bold text-xs px-2.5 py-1 rounded-xl shadow-xs backdrop-blur-sm">
+                  <div className="absolute top-4 right-4 bg-white/95 text-[#0d3d34] font-mono font-bold text-xs px-2.5 py-1 rounded-xl shadow-xs backdrop-blur-sm">
                     {property.code}
                   </div>
 
                   <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end">
                     <div>
                       <p className="text-[11px] text-amber-300 font-semibold uppercase tracking-wider">Valor de Avaliação</p>
-                      <p className="text-2xl font-extrabold text-white">
+                      <p className="text-2xl font-extrabold text-white drop-shadow-sm">
                         {formatCurrency(property.price)}
-                        {property.status === 'Aluguel' && <span className="text-xs font-normal text-slate-200">/mês</span>}
+                        {property.status === 'Aluguel' && <span className="text-xs font-normal text-emerald-100">/mês</span>}
                       </p>
                     </div>
                   </div>
                 </div>
 
                 {/* Content */}
-                <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                  <div>
-                    <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-2">
-                      <MapPin className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <div className="relative p-6 flex-1 flex flex-col justify-between space-y-4 bg-gradient-to-br from-[#0d3d34] via-[#114b3f] to-[#082b24] md:bg-none md:bg-white">
+                  <div className="md:hidden absolute -bottom-10 -right-10 w-36 h-36 bg-amber-400/10 rounded-full blur-2xl pointer-events-none" />
+                  <div className="relative z-10">
+                    <div className="flex items-center gap-1.5 text-xs text-emerald-200/90 md:text-slate-500 mb-2">
+                      <MapPin className="w-3.5 h-3.5 text-amber-400 md:text-emerald-700 shrink-0" />
                       <span className="truncate">{property.location}</span>
                     </div>
-                    <h3 className="font-['Playfair_Display'] text-lg font-bold text-slate-900 group-hover:text-[#0d3d34] transition-colors line-clamp-1">
+                    <h3 className="font-['Playfair_Display'] text-lg font-bold text-white group-hover:text-amber-300 md:text-slate-900 md:group-hover:text-[#0d3d34] transition-colors line-clamp-1">
                       {property.title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-slate-600 mt-2 line-clamp-2 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-emerald-100/80 md:text-slate-600 mt-2 line-clamp-2 leading-relaxed">
                       {property.description}
                     </p>
                   </div>
 
                   {/* Features / Specs */}
                   {property.type !== 'Terreno' && (
-                    <div className="grid grid-cols-3 gap-2 py-3 border-t border-b border-slate-100 text-xs text-slate-700 font-semibold">
+                    <div className="relative z-10 grid grid-cols-3 gap-2 py-3 border-t border-b border-white/15 md:border-slate-100 text-xs text-emerald-100 md:text-slate-700 font-semibold">
                       <div className="flex items-center gap-1.5">
-                        <Bed className="w-4 h-4 text-[#0d3d34]" />
+                        <Bed className="w-4 h-4 text-amber-400 md:text-[#0d3d34]" />
                         <span>{property.bedrooms} Quartos</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <Bath className="w-4 h-4 text-[#0d3d34]" />
+                        <Bath className="w-4 h-4 text-amber-400 md:text-[#0d3d34]" />
                         <span>{property.bathrooms} Banh.</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <Maximize className="w-4 h-4 text-[#0d3d34]" />
+                        <Maximize className="w-4 h-4 text-amber-400 md:text-[#0d3d34]" />
                         <span>{property.area} m²</span>
                       </div>
                     </div>
                   )}
 
                   {property.type === 'Terreno' && (
-                    <div className="py-3 border-t border-b border-slate-100 text-xs text-slate-700 font-semibold flex items-center gap-1.5">
-                      <Maximize className="w-4 h-4 text-[#0d3d34]" />
+                    <div className="relative z-10 py-3 border-t border-b border-white/15 md:border-slate-100 text-xs text-emerald-100 md:text-slate-700 font-semibold flex items-center gap-1.5">
+                      <Maximize className="w-4 h-4 text-amber-400 md:text-[#0d3d34]" />
                       <span>Área total: {property.area} m²</span>
                     </div>
                   )}
 
                   {/* Action Buttons */}
-                  <div className="flex items-center gap-3 pt-1">
+                  <div className="relative z-10 flex items-center gap-3 pt-1">
                     <button
                       onClick={(e) => { e.stopPropagation(); onSelectProperty(property); }}
-                      className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 py-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5"
+                      className="flex-1 bg-white/10 hover:bg-white/20 md:bg-white md:hover:bg-emerald-50/70 border border-white/15 md:border-emerald-950/15 text-white md:text-[#0d3d34] py-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 backdrop-blur-sm md:backdrop-blur-none cursor-pointer"
                     >
-                      <Eye className="w-4 h-4 text-[#0d3d34]" /> Ver Detalhes
+                      <Eye className="w-4 h-4 text-amber-300 md:text-[#0d3d34]" /> Ver Detalhes
                     </button>
                     <button
                       onClick={(e) => handleWhatsAppInquiry(property, e)}
-                      className="flex-1 bg-[#0d3d34] hover:bg-[#134e48] text-white py-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-xs"
+                      className="flex-1 bg-amber-500 hover:bg-amber-400 md:bg-[#0d3d34] md:hover:bg-[#134e48] text-[#0d3d34] md:text-white py-3 rounded-xl text-xs font-extrabold md:font-bold transition-all flex items-center justify-center gap-1.5 shadow-md md:shadow-xs cursor-pointer"
                     >
-                      <Phone className="w-4 h-4 text-amber-400" /> WhatsApp
+                      <Phone className="w-4 h-4 text-[#0d3d34] md:text-amber-400" /> WhatsApp
                     </button>
                   </div>
                 </div>

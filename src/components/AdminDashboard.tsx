@@ -43,6 +43,9 @@ export default function AdminDashboard({
 
   // Service Editing State
   const [editingService, setEditingService] = useState<ServiceItem | null>(null);
+  const [isAddingService, setIsAddingService] = useState(false);
+  const [confirmDeleteServiceId, setConfirmDeleteServiceId] = useState<string | null>(null);
+  const [newFeatureInput, setNewFeatureInput] = useState('');
 
   // Settings State
   const [currentSettings, setCurrentSettings] = useState<SiteSettings>(settings);
@@ -194,9 +197,60 @@ export default function AdminDashboard({
   const handleSaveService = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingService) return;
-    const updated = services.map(s => s.id === editingService.id ? editingService : s);
+
+    const cleanedService: ServiceItem = {
+      ...editingService,
+      title: editingService.title.trim(),
+      description: editingService.description.trim(),
+      features: editingService.features.map(f => f.trim()).filter(Boolean)
+    };
+
+    const exists = services.some(s => s.id === cleanedService.id);
+    const updated = exists
+      ? services.map(s => (s.id === cleanedService.id ? cleanedService : s))
+      : [...services, cleanedService];
+
     onUpdateServices(updated);
     setEditingService(null);
+    setIsAddingService(false);
+    setNewFeatureInput('');
+  };
+
+  const handleNewService = () => {
+    setEditingService({
+      id: 'serv-' + Date.now(),
+      category: 'imobiliaria',
+      title: '',
+      description: '',
+      iconName: 'Building2',
+      features: []
+    });
+    setIsAddingService(true);
+    setConfirmDeleteServiceId(null);
+    setNewFeatureInput('');
+  };
+
+  const handleDeleteService = (id: string) => {
+    const updated = services.filter(s => s.id !== id);
+    onUpdateServices(updated);
+    setConfirmDeleteServiceId(null);
+  };
+
+  const handleAddServiceFeature = () => {
+    if (!editingService || !newFeatureInput.trim()) return;
+    setEditingService({
+      ...editingService,
+      features: [...editingService.features, newFeatureInput.trim()]
+    });
+    setNewFeatureInput('');
+  };
+
+  const handleRemoveServiceFeature = (index: number) => {
+    if (!editingService) return;
+    setEditingService({
+      ...editingService,
+      features: editingService.features.filter((_, idx) => idx !== index)
+    });
   };
 
   // Settings Handlers
@@ -271,7 +325,7 @@ export default function AdminDashboard({
             <Building2 className="w-4 h-4 text-amber-400" /> Imóveis & Fotos ({properties.length})
           </button>
           <button
-            onClick={() => { setActiveTab('services'); setEditingService(null); }}
+            onClick={() => { setActiveTab('services'); setEditingService(null); setIsAddingService(false); setConfirmDeleteServiceId(null); }}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${activeTab === 'services' ? 'bg-[#0d3d34] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
           >
             <Calculator className="w-4 h-4 text-amber-400" /> Serviços ({services.length})
@@ -701,42 +755,136 @@ export default function AdminDashboard({
             <div className="space-y-6">
               {!editingService ? (
                 <div>
-                  <h3 className="font-['Playfair_Display'] text-xl font-bold text-slate-900 mb-2">Serviços Oferecidos</h3>
-                  <p className="text-xs text-slate-500 mb-6">Edite os títulos e descrições dos serviços imobiliários e contábeis.</p>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {services.map(service => (
-                      <div key={service.id} className="bg-slate-50 p-5 rounded-2xl border border-slate-200 flex flex-col justify-between space-y-4">
-                        <div>
-                          <div className="flex items-center justify-between mb-2">
-                            <span className={`px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase ${service.category === 'contabilidade' ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-emerald-100 text-[#0d3d34] border border-emerald-200'}`}>
-                              {service.category}
-                            </span>
-                          </div>
-                          <h4 className="font-bold text-slate-900 text-base">{service.title}</h4>
-                          <p className="text-xs text-slate-600 mt-1 line-clamp-2">{service.description}</p>
-                        </div>
-                        <button
-                          onClick={() => setEditingService(service)}
-                          className="self-start bg-[#0d3d34] hover:bg-[#134e48] text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs"
-                        >
-                          <Edit2 className="w-3.5 h-3.5 text-amber-300" /> Editar Serviço
-                        </button>
-                      </div>
-                    ))}
+                  <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-6">
+                    <div>
+                      <h3 className="font-['Playfair_Display'] text-xl font-bold text-slate-900">Serviços Oferecidos</h3>
+                      <p className="text-xs text-slate-500">Adicione novos serviços, edite títulos, descrições e diferenciais ou exclua itens existentes.</p>
+                    </div>
+                    <button
+                      onClick={handleNewService}
+                      className="bg-[#0d3d34] hover:bg-[#134e48] text-white px-5 py-3 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 shadow-sm self-start sm:self-auto cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4 text-amber-400" /> Cadastrar Novo Serviço
+                    </button>
                   </div>
+
+                  {services.length === 0 ? (
+                    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-8 text-center space-y-3">
+                      <p className="text-sm font-bold text-slate-700">Nenhum serviço cadastrado ainda.</p>
+                      <button
+                        onClick={handleNewService}
+                        className="bg-[#0d3d34] hover:bg-[#134e48] text-white px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Plus className="w-4 h-4 text-amber-400" /> Adicionar Primeiro Serviço
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {services.map(service => (
+                        <div key={service.id} className="bg-slate-50 hover:bg-white p-5 rounded-2xl border border-slate-200 flex flex-col justify-between space-y-4 transition-all">
+                          <div>
+                            <div className="flex items-center justify-between mb-2">
+                              <span className={`px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase ${service.category === 'contabilidade' ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-emerald-100 text-[#0d3d34] border border-emerald-200'}`}>
+                                {service.category === 'contabilidade' ? 'Contabilidade' : 'Imobiliária'}
+                              </span>
+                              <span className="text-[11px] text-slate-400 font-medium">
+                                {service.features.length} diferencial(is)
+                              </span>
+                            </div>
+                            <h4 className="font-bold text-slate-900 text-base">{service.title}</h4>
+                            <p className="text-xs text-slate-600 mt-1 line-clamp-2">{service.description}</p>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-200/80">
+                            <button
+                              onClick={() => { setEditingService(service); setIsAddingService(false); setConfirmDeleteServiceId(null); setNewFeatureInput(''); }}
+                              className="bg-[#0d3d34] hover:bg-[#134e48] text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
+                            >
+                              <Edit2 className="w-3.5 h-3.5 text-amber-300" /> Editar Serviço
+                            </button>
+
+                            {confirmDeleteServiceId === service.id ? (
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  onClick={() => handleDeleteService(service.id)}
+                                  className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                                >
+                                  Confirmar
+                                </button>
+                                <button
+                                  onClick={() => setConfirmDeleteServiceId(null)}
+                                  className="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                                >
+                                  Cancelar
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                onClick={() => setConfirmDeleteServiceId(service.id)}
+                                className="bg-red-50 hover:bg-red-100 text-red-600 px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" /> Excluir
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ) : (
-                <form onSubmit={handleSaveService} className="bg-slate-50 p-6 rounded-3xl border border-slate-200 space-y-6">
+                <form onSubmit={handleSaveService} className="bg-slate-50 p-6 sm:p-8 rounded-3xl border border-slate-200 space-y-6">
                   <div className="flex justify-between items-center pb-4 border-b border-slate-200">
-                    <h3 className="font-['Playfair_Display'] text-lg font-bold text-slate-900">Editar Serviço: {editingService.title}</h3>
-                    <button type="button" onClick={() => setEditingService(null)} className="text-xs font-bold text-slate-500">← Voltar</button>
+                    <div>
+                      <h3 className="font-['Playfair_Display'] text-lg font-bold text-slate-900">
+                        {isAddingService ? 'Cadastrar Novo Serviço' : `Editar Serviço: ${editingService.title}`}
+                      </h3>
+                      <p className="text-xs text-slate-500">Defina a categoria, ícone, descrição e os principais diferenciais do serviço.</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => { setEditingService(null); setIsAddingService(false); }}
+                      className="text-xs font-bold text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg bg-slate-200 cursor-pointer"
+                    >
+                      ← Voltar à lista
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Categoria</label>
+                      <select
+                        value={editingService.category}
+                        onChange={e => setEditingService({ ...editingService, category: e.target.value as ServiceItem['category'] })}
+                        className="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm font-semibold"
+                      >
+                        <option value="imobiliaria">Imobiliária</option>
+                        <option value="contabilidade">Contabilidade</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Ícone do Card</label>
+                      <select
+                        value={editingService.iconName}
+                        onChange={e => setEditingService({ ...editingService, iconName: e.target.value })}
+                        className="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm font-semibold"
+                      >
+                        <option value="Home">Casa / Residencial</option>
+                        <option value="Key">Chave / Compra & Locação</option>
+                        <option value="FileText">Documento / Regularização</option>
+                        <option value="Building2">Prédio / Imóvel & Empresa</option>
+                        <option value="Calculator">Calculadora / Contábil & Fiscal</option>
+                        <option value="Users">Pessoas / Trabalhista & Gestão</option>
+                      </select>
+                    </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Título</label>
+                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Título do Serviço</label>
                     <input
                       type="text"
+                      required
+                      placeholder="Ex: Assessoria Jurídica Imobiliária"
                       value={editingService.title}
                       onChange={e => setEditingService({ ...editingService, title: e.target.value })}
                       className="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm font-semibold"
@@ -747,15 +895,75 @@ export default function AdminDashboard({
                     <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Descrição</label>
                     <textarea
                       rows={3}
+                      required
+                      placeholder="Descreva os benefícios e como o serviço funciona para o cliente..."
                       value={editingService.description}
                       onChange={e => setEditingService({ ...editingService, description: e.target.value })}
                       className="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm resize-none"
                     />
                   </div>
 
-                  <div className="flex justify-end gap-3 pt-4 border-t">
-                    <button type="button" onClick={() => setEditingService(null)} className="px-5 py-3 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs">Cancelar</button>
-                    <button type="submit" className="px-6 py-3 rounded-xl bg-[#0d3d34] text-white font-bold text-xs flex items-center gap-2"><Save className="w-4 h-4 text-amber-400" /> Salvar Serviço</button>
+                  <div className="space-y-3">
+                    <label className="block text-xs font-bold text-slate-700 uppercase">Diferenciais / Itens Inclusos</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="Ex: Análise documental completa"
+                        value={newFeatureInput}
+                        onChange={e => setNewFeatureInput(e.target.value)}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddServiceFeature();
+                          }
+                        }}
+                        className="flex-1 p-3 bg-white border border-slate-200 rounded-xl text-sm"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddServiceFeature}
+                        className="px-4 py-3 bg-[#0d3d34] hover:bg-[#134e48] text-white rounded-xl text-xs font-bold shrink-0 flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Plus className="w-4 h-4 text-amber-400" /> Adicionar
+                      </button>
+                    </div>
+
+                    {editingService.features.length > 0 && (
+                      <div className="space-y-2 pt-1">
+                        {editingService.features.map((feat, idx) => (
+                          <div key={idx} className="flex items-center justify-between gap-2 bg-white px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700">
+                            <span className="flex items-center gap-2">
+                              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                              {feat}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveServiceFeature(idx)}
+                              className="text-red-500 hover:text-red-700 p-1 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
+                              title="Remover item"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
+                    <button
+                      type="button"
+                      onClick={() => { setEditingService(null); setIsAddingService(false); }}
+                      className="px-5 py-3 rounded-2xl bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="submit"
+                      className="px-6 py-3 rounded-2xl bg-[#0d3d34] hover:bg-[#134e48] text-white font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer"
+                    >
+                      <Save className="w-4 h-4 text-amber-400" /> {isAddingService ? 'Cadastrar Serviço' : 'Salvar Serviço'}
+                    </button>
                   </div>
                 </form>
               )}
