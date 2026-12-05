@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { X, ShieldCheck, Lock, User, AlertCircle, Loader2, Cloud } from 'lucide-react';
-import { verifyAdminPassword } from '../utils/storage';
+import { changeAdminPassword, hasLocalAdminPassword, verifyAdminPassword } from '../utils/storage';
 import { cloudAdminLogin, cloudAdminSetup, fetchAdminAuthStatus } from '../utils/cloudSync';
 
 interface AdminModalProps {
@@ -30,7 +30,7 @@ export default function AdminModal({ isOpen, onClose, onLoginSuccess }: AdminMod
     fetchAdminAuthStatus().then(status => {
       if (cancelled) return;
       setCloudEnabled(status.cloudEnabled);
-      setSetupRequired(status.setupRequired);
+      setSetupRequired(status.cloudEnabled ? status.setupRequired : !hasLocalAdminPassword());
       setCheckingStatus(false);
     });
 
@@ -46,7 +46,29 @@ export default function AdminModal({ isOpen, onClose, onLoginSuccess }: AdminMod
     setErrorMessage(null);
 
     if (!cloudEnabled) {
-      if (username === 'admin' && verifyAdminPassword(password)) {
+      if (username !== 'admin') {
+        setErrorMessage('Usuário inválido.');
+        return;
+      }
+
+      if (setupRequired) {
+        if (password.length < 4) {
+          setErrorMessage('A senha deve ter pelo menos 4 caracteres.');
+          return;
+        }
+        if (password !== confirmPassword) {
+          setErrorMessage('As senhas não coincidem.');
+          return;
+        }
+        changeAdminPassword(password);
+        setPassword('');
+        setConfirmPassword('');
+        onLoginSuccess();
+        onClose();
+        return;
+      }
+
+      if (verifyAdminPassword(password)) {
         setPassword('');
         onLoginSuccess();
         onClose();
@@ -115,7 +137,7 @@ export default function AdminModal({ isOpen, onClose, onLoginSuccess }: AdminMod
           </h2>
           <p className="text-xs text-slate-500 mt-1">
             {setupRequired
-              ? 'Primeiro acesso com banco em nuvem: escolha a senha definitiva do administrador.'
+              ? 'Primeiro acesso: defina uma senha para acessar o painel administrativo.'
               : 'Painel de gestão da Silva e Gomes para imóveis, fotos e serviços.'}
           </p>
 
@@ -126,8 +148,8 @@ export default function AdminModal({ isOpen, onClose, onLoginSuccess }: AdminMod
             </div>
           ) : (
             !checkingStatus && (
-              <div className="mt-3 bg-slate-100 py-1.5 px-3 rounded-xl text-[11px] text-slate-600 font-mono inline-block">
-                Modo Local • Usuário: <strong className="text-slate-900">admin</strong> | Senha: <strong className="text-slate-900">silva2026</strong>
+              <div className="mt-3 bg-slate-100 py-1.5 px-3 rounded-xl text-[11px] text-slate-600 font-medium inline-block">
+                Modo Local • Acesso restrito ao administrador
               </div>
             )
           )}

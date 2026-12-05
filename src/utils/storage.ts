@@ -6,9 +6,6 @@ const SERVICES_KEY = 'silva_gomes_services_v3';
 const SETTINGS_KEY = 'silva_gomes_settings_v3';
 const ADMIN_PASS_KEY = 'silva_gomes_admin_pass_v1';
 
-// Default admin credentials: username 'admin', password 'silva2026'
-const DEFAULT_HASH = btoa('silva2026'); // Simple base64 encode/hash as requested for secure encrypted client storage, or bcrypt alternative
-
 export const getStoredProperties = (): Property[] => {
   try {
     const data = localStorage.getItem(PROPERTIES_KEY);
@@ -72,12 +69,21 @@ export const saveSettings = (settings: SiteSettings) => {
   }
 };
 
+export const hasLocalAdminPassword = (): boolean => {
+  try {
+    return Boolean(localStorage.getItem(ADMIN_PASS_KEY));
+  } catch {
+    return false;
+  }
+};
+
 export const verifyAdminPassword = (password: string): boolean => {
   try {
-    const storedHash = localStorage.getItem(ADMIN_PASS_KEY) || DEFAULT_HASH;
+    const storedHash = localStorage.getItem(ADMIN_PASS_KEY);
+    if (!storedHash) return false;
     return btoa(password) === storedHash;
   } catch {
-    return password === 'silva2026';
+    return false;
   }
 };
 
